@@ -63,3 +63,9 @@ def test_close_cuts_are_a_pre_window_caveat_not_a_reason_the_tests_split():
     assert "重疊" not in why
     for day in ("2008-09-26", "2008-10-09", "2008-10-30", "2008-11-10"):
         assert day in limits
+
+
+def test_footer_credits_the_author_and_links_the_code():
+    footer = HTML[HTML.index("<footer>"):HTML.index("</footer>")]
+    assert "droppey" in footer
+    assert 'href="https://github.com/droppey/cbc-rates-financial-stocks"' in footer
