@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>央行升息、降息之後，銀行股和壽險股怎麼反應？</title>
+<meta name="description" content="2002–2024 年央行 42 次調整重貼現率前後，銀行型與壽險型金控相對大盤的股價反應：事件研究、t 檢定與安慰劑檢定。">
+<link rel="icon" href="data:,">
+<style>
+:root {
+  color-scheme: light;
+  --paper: #ffffff;
+  --ink: #16191d;
+  --ink-2: #4f5762;
+  --ink-3: #69717d;
+  --rule: #d5dae0;
+  --grid: #e9ecf0;
+  --axis: #b4bcc6;
+  --band: #edf1f5;
+  --band-2: #f5f7f9;
+  --bank: #257de0;
+  --life: #f47230;
+  --focus: #1a56b8;
+  --mark: #fff0b3;
+  --shadow: 0 6px 18px rgba(22, 25, 29, 0.12);
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Heiti TC", sans-serif;
+  --mono: ui-monospace, "SF Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --paper: #121519;
+    --ink: #e6e9ed;
+    --ink-2: #adb5bf;
+    --ink-3: #8d96a2;
+    --rule: #2c333c;
+    --grid: #20262e;
+    --axis: #4b545f;
+    --band: #1a2027;
+    --band-2: #161a20;
+    --bank: #338ced;
+    --life: #e76624;
+    --focus: #8ab4ff;
+    --mark: #4a3f12;
+    --shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+  }
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 1rem/1.75 var(--sans);
+  font-kerning: normal;
+}
+::selection { background: var(--mark); color: var(--ink); }
+a { color: inherit; text-decoration-color: var(--axis); text-decoration-thickness: 1px; text-underline-offset: 0.22em; }
+a:hover { text-decoration-color: currentColor; }
+a:focus-visible, summary:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
+[id] { scroll-margin-top: 1.25rem; }
+code { font-family: var(--mono); font-size: 0.875em; background: var(--band); padding: 0.1em 0.35em; border-radius: 3px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+
+.wrap { max-width: 46rem; margin: 0 auto; padding: 0 1.25rem 4rem; }
+p, li, dd { text-wrap: pretty; }
+.dek, h2, h3 { text-wrap: balance; }
+.nw { white-space: nowrap; }
+/* Short display lines break between phrases; the long headline does so only on a wide measure */
+.dek, h2, h3, .exhibit-title, .query dd, table.stat th { word-break: keep-all; overflow-wrap: break-word; }
+table.stat thead .sub { word-break: normal; }
+@media (min-width: 561px) {
+  .headline { word-break: keep-all; overflow-wrap: break-word; }
+}
+p { margin: 0 0 1em; }
+
+/* Masthead: the double rule of a statistics release */
+.masthead { margin-top: 2rem; border-top: 4px solid var(--ink); }
+.masthead::before { content: ""; display: block; margin-top: 3px; border-top: 1px solid var(--ink); }
+.headline { font-size: 1.875rem; line-height: 1.4; font-weight: 700; letter-spacing: 0.01em; margin: 1.5rem 0 0; text-wrap: balance; }
+.headline:empty { display: none; }
+.dek { font-size: 1.125rem; line-height: 1.6; color: var(--ink-2); margin: 1rem 0 1.5rem; }
+.query { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--ink); }
+.query > div { padding: 0.55rem 0.75rem 0.6rem 0; }
+.query > div + div { border-left: 1px solid var(--rule); padding-left: 0.75rem; }
+.query > div:nth-child(4) { border-left: 0; padding-left: 0; }
+.query > div:nth-child(n+4) { border-top: 1px solid var(--rule); }
+.query dt { font-size: 0.8125rem; color: var(--ink-3); line-height: 1.5; }
+.query dd { margin: 0; font-size: 0.9375rem; line-height: 1.55; font-variant-numeric: tabular-nums; }
+.toc { display: flex; flex-wrap: wrap; gap: 0.15rem 1.1rem; margin: 0.9rem 0 0; padding: 0; list-style: none; font-size: 0.9375rem; }
+
+h2 { font-size: 1.5rem; line-height: 1.45; margin: 4rem 0 0.75rem; letter-spacing: 0.01em; }
+h3 { font-size: 1.125rem; line-height: 1.5; margin: 2.5rem 0 0.5rem; }
+.lead { color: var(--ink-2); }
+
+/* Exhibits: numbered figures and tables, unit at right, source underneath */
+.exhibit { margin: 2.25rem 0 0; }
+.exhibit-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; border-top: 2px solid var(--ink); padding-top: 0.5rem; margin: 0; }
+.exhibit-title { font-weight: 700; line-height: 1.5; }
+.exhibit-no { margin-right: 0.6em; }
+.unit { font-size: 0.8125rem; color: var(--ink-3); white-space: nowrap; }
+.legend { display: flex; flex-wrap: wrap; gap: 0.1rem 1.25rem; margin: 0.35rem 0 0.25rem; padding: 0; list-style: none; font-size: 0.875rem; color: var(--ink-2); }
+.key { display: inline-block; width: 1rem; height: 2px; border-radius: 1px; vertical-align: middle; margin-right: 0.45em; position: relative; top: -1px; }
+.k-bank { background: var(--bank); }
+.k-life { background: var(--life); }
+.k-market { background: var(--ink); }
+.source { font-size: 0.8125rem; line-height: 1.6; color: var(--ink-3); border-top: 1px solid var(--rule); padding-top: 0.45rem; margin: 0.4rem 0 0.9rem; }
+.summary { margin: 0 0 0.75rem; }
+.tableview { margin: 0 0 0.5rem; }
+.tableview > summary { cursor: pointer; font-size: 0.875rem; color: var(--ink-2); width: fit-content; }
+.tableview > summary:hover { color: var(--ink); }
+.tableview[open] > summary { margin-bottom: 0.5rem; }
+
+/* Charts */
+.chart { position: relative; }
+.chart svg { display: block; overflow: visible; }
+.chart svg:focus { outline: none; }
+.chart svg:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; border-radius: 2px; }
+.hit { fill: transparent; }
+.grid { stroke: var(--grid); stroke-width: 1; shape-rendering: crispEdges; }
+.baseline { stroke: var(--axis); stroke-width: 1; shape-rendering: crispEdges; }
+.day0 { stroke: var(--ink-3); stroke-width: 1; shape-rendering: crispEdges; }
+.tick { fill: var(--ink-3); font-size: 12px; font-variant-numeric: tabular-nums; }
+.day0-label { fill: var(--ink-2); font-size: 12px; }
+.line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.s-bank { stroke: var(--bank); }
+.s-life { stroke: var(--life); }
+.s-market { stroke: var(--ink); }
+.ghost { stroke-width: 1.5; opacity: 0.42; }
+.dim .ghost { opacity: 0.16; }
+.dim .ghost.struck { opacity: 1; stroke-width: 2.5; }
+.hitline { fill: none; stroke: transparent; stroke-width: 12; pointer-events: stroke; }
+.dot { stroke: var(--paper); stroke-width: 2; }
+.d-bank { fill: var(--bank); }
+.d-life { fill: var(--life); }
+.d-market { fill: var(--ink); }
+.end-name { fill: var(--ink); font-size: 12.5px; font-weight: 600; }
+.end-val { fill: var(--ink-2); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.leader { stroke: var(--axis); stroke-width: 1; fill: none; }
+.cross { pointer-events: none; }
+.cross line { stroke: var(--ink-3); stroke-width: 1; shape-rendering: crispEdges; }
+.tip { position: absolute; top: 0; left: 0; z-index: 2; pointer-events: none; min-width: 8.5rem; padding: 0.45rem 0.65rem 0.5rem; background: var(--paper); border: 1px solid var(--rule); border-radius: 6px; box-shadow: var(--shadow); font-size: 0.8125rem; line-height: 1.5; }
+.tip-title { color: var(--ink-3); margin-bottom: 0.1rem; }
+.tip-row { display: flex; align-items: center; gap: 0.5rem; white-space: nowrap; }
+.tip-row b { font-weight: 600; font-variant-numeric: tabular-nums; min-width: 3.8em; text-align: right; }
+.tip-row span { color: var(--ink-2); }
+.tip-row .key { margin: 0; }
+
+/* Statistical tables: thick top and bottom rules, thin header rule, pale bands */
+.table-scroll { overflow-x: auto; scrollbar-color: var(--axis) transparent; scrollbar-width: thin; }
+table.stat { width: 100%; border-collapse: collapse; font-size: 0.875rem; line-height: 1.45; font-variant-numeric: tabular-nums; border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink); margin: 0.5rem 0 0; }
+.exhibit table.stat { margin-top: 0.35rem; }
+table.stat th, table.stat td { padding: 0.45rem 0.6rem; text-align: right; vertical-align: top; }
+table.stat th:first-child, table.stat td:first-child { text-align: left; }
+table.stat thead th { font-size: 0.8125rem; font-weight: 600; color: var(--ink-2); vertical-align: bottom; border-bottom: 1px solid var(--ink); background: var(--band); }
+table.stat thead .sub { display: block; font-weight: 400; color: var(--ink-3); font-size: 0.75rem; }
+table.stat tbody th { font-weight: 400; white-space: nowrap; }
+table.stat tr.group th { background: var(--band-2); font-weight: 700; color: var(--ink); }
+table.stat tbody tr + tr:not(.group) > * { border-top: 1px solid var(--grid); }
+table.stat .v { display: block; white-space: nowrap; }
+table.stat .p { display: block; font-size: 0.75rem; color: var(--ink-3); white-space: nowrap; }
+table.stat .sig { color: var(--ink); font-weight: 700; }
+table.stat td:target { background: var(--mark); box-shadow: inset 0 0 0 2px var(--ink); }
+@media (prefers-reduced-motion: no-preference) {
+  table.stat td:target { animation: mark-fade 2.6s ease-out 0.9s forwards; }
+  @keyframes mark-fade { to { background-color: transparent; } }
+}
+
+/* Event register */
+.filter { display: flex; width: fit-content; margin: 1.25rem 0 0.75rem; padding: 0; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+.filter label { position: relative; }
+.filter input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.filter span { display: block; padding: 0.5rem 1rem; font-size: 0.875rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.filter label + label span { border-left: 1px solid var(--rule); }
+.filter input:hover:not(:checked) + span { background: var(--band-2); color: var(--ink); }
+.filter input:checked + span { background: var(--ink); color: var(--paper); }
+.filter input:focus-visible + span { outline: 2px solid var(--focus); outline-offset: -2px; }
+.ev-head, .ev > summary { display: grid; grid-template-columns: 6rem 4.125rem 4.3125rem 4.875rem 4.875rem minmax(6rem, 1fr) 0.9375rem; gap: 0 0.75rem; align-items: center; }
+.c-chg { white-space: nowrap; }
+.ev-head { font-size: 0.75rem; line-height: 1.4; color: var(--ink-3); border-top: 2px solid var(--ink); border-bottom: 1px solid var(--ink); padding: 0.45rem 0.5rem; background: var(--band); }
+.ev { --row: var(--paper); }
+.ev > summary { list-style: none; cursor: pointer; padding: 0.5rem; border-bottom: 1px solid var(--grid); font-size: 0.9375rem; font-variant-numeric: tabular-nums; background: var(--row); }
+.ev > summary::-webkit-details-marker { display: none; }
+.ev > summary:hover { --row: var(--band-2); }
+.ev > summary:focus-visible { outline-offset: -2px; border-radius: 0; }
+.ev[open] > summary { --row: var(--band); border-bottom-color: var(--rule); }
+.num { text-align: right; }
+.c-strip { position: relative; display: block; height: 1rem; }
+.ev-head .c-strip span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
+.track { position: absolute; left: 0; right: 0; top: 50%; border-top: 1px solid var(--grid); }
+.zero { position: absolute; left: 50%; top: 0; bottom: 0; border-left: 1px solid var(--axis); }
+.sd { position: absolute; top: 50%; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; box-shadow: 0 0 0 2px var(--row); }
+.sd-bank { background: var(--bank); }
+.sd-life { background: var(--life); }
+.chev { width: 0.5rem; height: 0.5rem; justify-self: center; margin-top: -0.3rem; border-right: 1.5px solid var(--ink-3); border-bottom: 1.5px solid var(--ink-3); transform: rotate(45deg); }
+.ev[open] .chev { transform: rotate(-135deg); margin-top: 0.3rem; }
+.ev-body { padding: 0.9rem 0 1.75rem; border-bottom: 1px solid var(--rule); }
+.ev-title { font-weight: 700; margin: 0 0 0.5rem; }
+.ev-facts { display: grid; grid-template-columns: max-content 1fr; gap: 0.15rem 1rem; margin: 0 0 1.25rem; font-size: 0.875rem; line-height: 1.65; }
+.ev-facts dt { color: var(--ink-3); }
+.ev-facts dd { margin: 0; overflow-wrap: anywhere; }
+.when::before { content: ""; display: inline-block; width: 0.55em; height: 0.55em; margin-right: 0.4em; border-radius: 50%; background: var(--ink); vertical-align: 0.05em; }
+.when.assumed::before { background: transparent; box-shadow: inset 0 0 0 1.5px var(--ink); }
+.flag { font-weight: 700; }
+.stockcols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1.5rem; align-items: start; }
+.stockcol-head { margin: 0.9rem 0 0; font-size: 0.8125rem; color: var(--ink-3); }
+.stocks { list-style: none; margin: 0.25rem 0 0; padding: 0; font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+.stocks.market { margin-top: 0.6rem; }
+.stocks li { display: flex; align-items: center; gap: 0.5rem; padding: 0.3rem 0.35rem; border-bottom: 1px solid var(--grid); border-radius: 3px; }
+.stocks li[tabindex] { cursor: default; }
+.stocks li.on { background: var(--band); }
+.stocks .nm { flex: 1; }
+.stocks .code { color: var(--ink-3); font-size: 0.8125rem; margin-left: 0.3em; }
+.stocks .val { text-align: right; }
+.stocks li.hollow { color: var(--ink-3); }
+.stocks li.hollow .key { background: transparent; box-shadow: inset 0 0 0 1px var(--axis); height: 4px; }
+.stocks .why { font-size: 0.8125rem; }
+.mini { max-width: 30rem; }
+
+/* Reading column for methods */
+.terms { margin: 0.5rem 0 1rem; }
+.terms dt { font-weight: 700; margin-top: 0.9rem; }
+.terms dd { margin: 0.1rem 0 0; }
+.prose ul { margin: 0.25rem 0 1rem; padding-left: 1.25rem; }
+.prose li { margin: 0.4rem 0; }
+.prose li::marker { color: var(--ink-3); }
+.note { font-size: 0.875rem; color: var(--ink-2); }
+.error { border: 1px solid var(--ink); padding: 0.75rem 1rem; border-radius: 6px; }
+
+footer { margin-top: 4rem; border-top: 2px solid var(--ink); padding-top: 0.75rem; font-size: 0.875rem; color: var(--ink-2); }
+
+@media (max-width: 560px) {
+  .wrap { padding: 0 1rem 3rem; }
+  .masthead { margin-top: 1.25rem; }
+  .headline { font-size: 1.75rem; }
+  .dek { font-size: 1.0625rem; }
+  .query { grid-template-columns: 1fr 1fr; }
+  .query > div:nth-child(n) { border-left: 0; padding-left: 0; border-top: 0; }
+  .query > div:nth-child(even) { border-left: 1px solid var(--rule); padding-left: 0.75rem; }
+  .query > div:nth-child(n+3) { border-top: 1px solid var(--rule); }
+  h2 { font-size: 1.375rem; margin-top: 3rem; }
+  .ev-head, .ev > summary { grid-template-columns: 5.5rem 3.875rem 1fr 1fr 0.8rem; gap: 0 0.5rem; }
+  .ev > summary { font-size: 0.875rem; }
+  table.stat { font-size: 0.8125rem; }
+  table.stat th, table.stat td { padding: 0.4rem 0.3rem; }
+  table.stat thead th { font-size: 0.75rem; }
+  table.stat thead .sub { font-size: 0.6875rem; }
+  table.stat tbody th { white-space: normal; }
+  .c-rate, .c-strip { display: none !important; }
+  .ev-facts { grid-template-columns: 1fr; gap: 0; }
+  .ev-facts dt { margin-top: 0.45rem; }
+  .stockcols { grid-template-columns: 1fr; }
+}
+@media (forced-colors: active) {
+  .line, .s-bank, .s-life, .s-market { stroke: CanvasText; }
+  .s-life { stroke-dasharray: 6 4; }
+  .key, .sd { forced-color-adjust: none; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="masthead">
+  <h1 class="headline"><!-- HEADLINE --></h1>
+  <p class="dek">央行升息、降息之後，銀行股和壽險股怎麼反應？<span class="nw">2002–2024</span> 年 42 次利率調整的股價反應。</p>
+  <dl class="query">
+    <div><dt>事件</dt><dd>央行調整重貼現率</dd></div>
+    <div><dt>次數</dt><dd>42 次（升 27、降 15）</dd></div>
+    <div><dt>期間</dt><dd>2002–2024 年</dd></div>
+    <div><dt>比較</dt><dd>壽險型 3 檔、銀行型 7 檔</dd></div>
+    <div><dt>基準</dt><dd>大盤含息報酬</dd></div>
+    <div><dt>資料截至</dt><dd>2024-06-30</dd></div>
+  </dl>
+  <nav aria-label="目錄">
+    <ul class="toc">
+      <li><a href="#fig-hike">圖 1 升息</a></li>
+      <li><a href="#fig-cut">圖 2 降息</a></li>
+      <li><a href="#table1">表 1 重點數字</a></li>
+      <li><a href="#events">42 次事件</a></li>
+      <li><a href="#method">方法、資料與限制</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main>
+  <noscript><p class="error">這頁的圖和表需要 JavaScript 才會出現。</p></noscript>
+  <p class="error" id="load-error" hidden>讀不到資料檔 <code>data.js</code>。請在專案資料夾執行 <code>uv run python run.py</code> 產生它，再重新整理這頁。</p>
+
+  <section aria-labelledby="h-results">
+    <h2 id="h-results">升息和降息前後，兩組相對大盤怎麼走</h2>
+    <p class="lead">線往下，代表那組股票在那幾天比大盤差；第 0 天是市場第一次能反應的交易日。</p>
+
+    <figure class="exhibit" id="fig-hike">
+      <figcaption class="exhibit-head"><span class="exhibit-title"><span class="exhibit-no">圖 1</span>升息前後的累積異常報酬</span><span class="unit">單位：%</span></figcaption>
+      <ul class="legend"><li><span class="key k-bank"></span>銀行型 7 檔</li><li><span class="key k-life"></span>壽險型 3 檔</li></ul>
+      <div class="chart" id="chart-hike"></div>
+      <p class="source">資料來源：中央銀行、FinMind；作者計算。異常報酬＝個股含息報酬 − 大盤含息報酬，組內每檔權重相同。線從第 −5 天開始累加，所以線尾的數字是宣布前 5 天加上宣布後 5 天。</p>
+      <div class="summary" id="sum-hike"></div>
+      <details class="tableview"><summary>看圖 1 的數字</summary><div class="table-scroll" id="tv-hike"></div></details>
+    </figure>
+
+    <figure class="exhibit" id="fig-cut">
+      <figcaption class="exhibit-head"><span class="exhibit-title"><span class="exhibit-no">圖 2</span>降息前後的累積異常報酬</span><span class="unit">單位：%</span></figcaption>
+      <ul class="legend"><li><span class="key k-bank"></span>銀行型 7 檔</li><li><span class="key k-life"></span>壽險型 3 檔</li></ul>
+      <div class="chart" id="chart-cut"></div>
+      <p class="source">資料來源同圖 1。兩張圖用同一把尺，可以直接比高低。</p>
+      <div class="summary" id="sum-cut"></div>
+      <details class="tableview"><summary>看圖 2 的數字</summary><div class="table-scroll" id="tv-cut"></div></details>
+    </figure>
+  </section>
+
+  <section aria-labelledby="h-table1">
+    <h2 id="h-table1">重點數字</h2>
+    <figure class="exhibit" id="table1">
+      <figcaption class="exhibit-head"><span class="exhibit-title"><span class="exhibit-no">表 1</span>各視窗的平均累積異常報酬與 p 值</span><span class="unit">單位：%</span></figcaption>
+      <div class="table-scroll">
+        <table class="stat">
+          <thead>
+            <tr>
+              <th scope="col">組別</th>
+              <th scope="col">宣布前 <span class="nw">5 天</span><span class="sub">第 −5 到 −1 天</span></th>
+              <th scope="col">第 0 天<span class="sub">宣布後第一天</span></th>
+              <th scope="col">3 天<span class="sub">第 0 到 +2 天</span></th>
+              <th scope="col">5 天<span class="sub">第 0 到 +4 天</span></th>
+              <th scope="col">5 天<span class="sub">安慰劑檢定 p</span></th>
+            </tr>
+          </thead>
+          <tbody id="t1-body"></tbody>
+        </table>
+      </div>
+      <p class="source">資料來源同圖 1。每格上面是平均累積異常報酬，下面是 t 檢定的 p 值；最後一欄是 5 天視窗的安慰劑檢定 p 值。p 小於 0.05 用粗體。p 值怎麼讀，見〈怎麼判斷是不是運氣〉。</p>
+    </figure>
+  </section>
+
+  <section aria-labelledby="events">
+    <h2 id="events">42 次事件</h2>
+    <p class="note">每一列是一次調整：宣布日、升或降多少（單位是百分點，0.125 個百分點就是半碼）、調整後的重貼現率，以及兩組第 0 到 +4 天的累積異常報酬。右邊的點把這兩個數字畫在同一把尺上。點一列，展開那次各股和大盤的走勢。</p>
+    <fieldset class="filter">
+      <legend class="sr-only">顯示哪些事件</legend>
+      <label><input type="radio" name="dir" value="all" checked><span>全部 42</span></label>
+      <label><input type="radio" name="dir" value="hike"><span>升息 27</span></label>
+      <label><input type="radio" name="dir" value="cut"><span>降息 15</span></label>
+    </fieldset>
+    <div class="ev-head" aria-hidden="true">
+      <span>宣布日</span><span>調整</span><span class="c-rate num">新利率</span><span class="num">銀行型 5 天</span><span class="num">壽險型 5 天</span><span class="c-strip" id="strip-scale"></span><span></span>
+    </div>
+    <div id="evlist"></div>
+  </section>
+
+  <section aria-labelledby="method" class="prose">
+    <h2 id="method">方法、資料與限制</h2>
+
+    <h3>這份研究在問什麼</h3>
+    <p>央行調整重貼現率之後，銀行型和壽險型金控的股價，相對大盤各有什麼反應？升息和降息一不一樣、兩組差多少、宣布前幾天有沒有先動。</p>
+    <p>常見的說法是：利率上升時，銀行的存放款利差變大；壽險公司手上的債券會跌價，但新收進來的保費能投資在比較高的利率。這份研究不判斷哪個說法對，只看股價在宣布前後相對大盤怎麼動。</p>
+
+    <h3>做法：事件研究</h3>
+    <dl class="terms">
+      <dt>事件</dt>
+      <dd>央行重貼現率 2002 年以後的 42 次調整：升 27 次、降 15 次。每次事件的權重一樣，不依調整幅度換算。</dd>
+      <dt>第 0 天</dt>
+      <dd>市場第一次能反應的交易日。央行在交易日 13:30 收盤前宣布，第 0 天就是宣布當天；否則是下一個交易日。查不到宣布時間的，一律當作收盤後宣布（42 次中有 38 次），事件列表展開後會標「宣布時間為推定」。</dd>
+      <dt>異常報酬</dt>
+      <dd>個股當天的含息報酬，減掉大盤當天的含息報酬。正的代表那天比大盤好。問題本身問的就是「相對大盤」，這也是最好解釋的做法（市場調整法）。</dd>
+      <dt>累積異常報酬（CAR）</dt>
+      <dd>把一段期間每天的異常報酬加起來。看四段：宣布前 5 天（第 −5 到 −1 天）、第 0 天、3 天（第 0 到 +2 天）、5 天（第 0 到 +4 天）。</dd>
+      <dt>分組</dt>
+      <dd>銀行型 7 檔：兆豐金、第一金、華南金、玉山金、永豐金、台新金、合庫金。壽險型 3 檔：國泰金、富邦金、新光金。每次事件，組內在第 −5 到 +4 天都有完整資料的股票平均，每檔權重相同；第一金、合庫金上市以前的事件就不含它們。開發金、中信金中途買下壽險公司，業務組成改變；元大金、國票金以證券、票券為主，所以都沒有放。</dd>
+    </dl>
+
+    <h3 id="tests">怎麼判斷是不是運氣</h3>
+    <dl class="terms">
+      <dt>t 檢定</dt>
+      <dd>把每次事件的 CAR 當成一筆資料，看平均離 0 夠不夠遠。p 值的意思是：如果其實沒有反應，單靠運氣得到這麼極端的平均，機率有多大。</dd>
+      <dt>安慰劑檢定</dt>
+      <dd>從沒有事件的普通交易日裡（每次事件前後 10 個交易日都避開），隨機抽出跟真實事件一樣多的日子，算它們 5 天 CAR 的平均，重複 1,000 次。p 值是隨機結果跟真實結果一樣極端的比例。只用在 5 天的視窗。</dd>
+      <dt>這頁的規則</dt>
+      <dd>兩種檢定的 p 都小於 0.05，才說結果明顯；只有一種小於 0.05，就寫成兩種檢定不一致。</dd>
+    </dl>
+
+    <h3 id="why-split">兩種檢定為什麼會不一致</h3>
+    <p>降息的 5 天結果，安慰劑檢定的 p 值比 t 檢定小很多（表 1）。這裡比較相信 t 檢定，原因有兩個：</p>
+    <ul>
+      <li>降息集中在股市最動盪的時候。15 次降息有 7 次在 2008–2009 年金融海嘯期間，那時股價每天的波動遠大於平常。安慰劑檢定拿普通交易日當「運氣」的標準，普通日子大多比較平靜，等於低估了降息期間本來就有的大幅波動，p 值就會偏小。t 檢定用的是降息事件自己的波動，沒有這個問題。</li>
+      <li>有兩次降息的視窗重疊。2008 年 10 月 30 日和 11 月 10 日兩次降息只隔 7 個交易日，前後 10 天的視窗有一段是同一段行情，兩次不算完全獨立的觀察。</li>
+    </ul>
+
+    <h3>穩健性檢查</h3>
+    <p>兩個檢查，看結果是不是只靠少數事件或少數股票撐起來。</p>
+    <figure class="exhibit" id="table2">
+      <figcaption class="exhibit-head"><span class="exhibit-title"><span class="exhibit-no">表 2</span>排除 2008–2009 年事件後的 5 天平均累積異常報酬</span><span class="unit">單位：%</span></figcaption>
+      <div class="table-scroll"><table class="stat" id="t2"></table></div>
+      <p class="source">資料來源同圖 1。每格上面是平均，下面是 t 檢定的 p 值。排除的是第 0 天落在 2008、2009 年的事件。</p>
+    </figure>
+    <p class="summary" id="sum-t2"></p>
+    <figure class="exhibit" id="table3">
+      <figcaption class="exhibit-head"><span class="exhibit-title"><span class="exhibit-no">表 3</span>個股的 5 天平均累積異常報酬</span><span class="unit">單位：%</span></figcaption>
+      <div class="table-scroll"><table class="stat" id="t3"></table></div>
+      <p class="source">資料來源同圖 1。每格上面是平均，下面是納入的事件次數。合庫金、第一金上市以前的事件不算。</p>
+    </figure>
+    <p class="summary" id="sum-t3"></p>
+
+    <h3>資料</h3>
+    <ul>
+      <li>利率事件：<a href="https://www.cbc.gov.tw/tw/lp-640-1-1-60.html" rel="noopener">中央銀行的重貼現率表</a>，2002 年以後共 42 次調整；每一次都對到央行的新聞稿（事件列表展開後有連結），宣布日和時間也從新聞稿與當天的報導查。</li>
+      <li>股價、除權息、大盤：<a href="https://finmindtrade.com/" rel="noopener">FinMind</a> 的台股日資料（收盤價）、除權息結果，以及發行量加權股價報酬指數（含息）。</li>
+      <li>對帳：隨機抽 2010 年以後的幾組（股票、日期），FinMind 的收盤價和<a href="https://www.twse.com.tw/" rel="noopener">臺灣證券交易所</a>公布的一致。</li>
+      <li>大盤：用發行量加權股價報酬指數，也就是含息的大盤。它從 2003 年 1 月才開始，所以 2002 年的兩次事件（2002-06-28、2002-11-12）改用發行量加權股價指數。那是價格指數，不含股利，這兩次的大盤報酬可能略為低估。</li>
+      <li>期間：2002-01-01 到 2024-06-30。新光金 2025 年下市，但所有事件都在這之前，資料完整。</li>
+    </ul>
+
+    <h3>資料處理：避免假結論</h3>
+    <ul>
+      <li>除權息：除權息那天，股價會照發放的股利往下調，直接用收盤價算，會把除息誤當成下跌。這裡用證交所公布的除權息參考價算那天的報酬。例如國泰金 2008-07-02 除息 2.5 元，前一天收盤 63.9 元、參考價 61.4 元，調整後那天的報酬接近 0，不是 −3.9%。</li>
+      <li>颱風假：除權息日碰上颱風停止交易，就移到下一個交易日。</li>
+      <li>對不起來的日子：前一天收盤和當天參考價對不上、又查不到除權息紀錄的日子（大多在 2002 年），那一天的報酬當作缺值，不去猜。股票在事件視窗裡只要缺一天，那次事件就不算這檔。</li>
+      <li>央行利率表的筆誤：表上 2004 年那次的生效日寫成 12 月 13 日，新聞稿寫 12 月 31 日起實施，以新聞稿為準。</li>
+      <li>宣布時間：查得到時間的 4 次照實際時間判斷第 0 天，其他 38 次當作收盤後宣布。</li>
+    </ul>
+
+    <h3>限制</h3>
+    <ul>
+      <li><b>事件少而且集中。</b>升息 27 次、降息 15 次，降息有將近一半擠在 2008–2009 年。少數幾次大波動就能拉動平均，例如 2002-06-28 那次降息，壽險型 5 天落後大盤超過 10%。</li>
+      <li><b>沒有區分意料中和意外。</b>很多次調整市場早就料到，股價可能在宣布前就反映了。這份研究沒有衡量每次調整有多意外，所以「沒有反應」也可能是「早就反應了」。</li>
+      <li><b>同一天可能有其他新聞。</b>異常報酬只扣掉大盤，扣不掉同一段時間金融業自己的消息；2008–2009 年的降息就和金融海嘯的消息混在一起。</li>
+      <li><b>金控的業務組成會變。</b>20 多年來，各家金控的銀行、壽險、證券比重都在變，「銀行型」和「壽險型」只是大致的分類。</li>
+      <li><b>日資料看不到宣布當下的反應。</b>這裡只有每天的收盤價，看不到宣布那一刻的分鐘級變化；宣布時間是推定的那幾次，如果其實是收盤前宣布，當天的反應會被算進第 −1 天。</li>
+      <li><b>相關不是因果。</b>結果描述的是宣布前後的平均表現，不能解讀成升息「造成」股價變化。</li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  <p>資料截至 2024-06-30。這頁不需要連網：所有數字都在 <code>data.js</code>，由 <code>uv run python run.py</code> 從原始資料重新算出。數字一律是百分比，帶正負號、小數 2 位；央行利率和調整幅度照央行公布的位數。</p>
+</footer>
+
+</div>
+
+<script src="data.js"></script>
+<script>
+(function () {
+  "use strict";
+  var S = window.STUDY;
+  if (!S) { document.getElementById("load-error").hidden = false; return; }
+
+  var MINUS = "−";
+  var NS = "http://www.w3.org/2000/svg";
+  var DAYS = S.meta.rel_days, N = DAYS.length, I0 = DAYS.indexOf(0);
+  var NAMES = S.meta.names, BANK = S.meta.bank, LIFE = S.meta.life;
+  var DIRS = ["hike", "cut"];
+  var DIR = { hike: "升息", cut: "降息" };
+  var GROUPS = ["bank", "life", "diff"];
+  var GROUP = { bank: "銀行型", life: "壽險型", diff: "壽險型 − 銀行型" };
+  var WINS = ["pre", "d0", "d0_2", "d0_4"];
+  var WIN = { pre: "宣布前 5 天", d0: "第 0 天", d0_2: "3 天", d0_4: "5 天" };
+  var ALPHA = 0.05;
+
+  // ---------- formatting ----------
+  function sign(v) { return v > 0 ? "+" : v < 0 ? MINUS : ""; }
+  function pct(x) {
+    if (x == null || isNaN(x)) return "—";
+    var s = (Math.abs(x) * 100).toFixed(2);
+    return (+s === 0 ? "" : sign(x)) + s + "%";
+  }
+  function pval(p) {
+    if (p == null || isNaN(p)) return "—";
+    if (p < 0.001) return "< 0.001";
+    return p < 0.1 ? p.toFixed(3) : p.toFixed(2);
+  }
+  function rate(x) { var s = x.toFixed(3); return (s.slice(-1) === "0" ? s.slice(0, -1) : s) + "%"; }
+  function size(x) { return String(Math.abs(x)); }
+  function dayShort(d) { return d > 0 ? "+" + d : d < 0 ? MINUS + -d : "0"; }
+  function dayLong(d) { return "第 " + dayShort(d) + " 天"; }
+  function weekday(iso) { return "週" + "日一二三四五六"[new Date(iso + "T00:00:00").getDay()]; }
+  function sig(p) { return p != null && p < ALPHA; }
+
+  // ---------- DOM helpers (text always via textContent) ----------
+  function h(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function sv(tag, attrs, parent) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function stext(parent, x, y, text, cls, anchor) {
+    var t = sv("text", { x: x, y: y, "class": cls, "text-anchor": anchor || "start" }, parent);
+    t.textContent = text;
+    return t;
+  }
+  function ref(text, href) { var a = h("a", "ref", text); a.href = href; return a; }
+  function para(el, parts) {
+    el.textContent = "";
+    parts.forEach(function (p) { el.appendChild(typeof p === "string" ? document.createTextNode(p) : p); });
+  }
+
+  // ---------- scales ----------
+  function scaleOf(vals, count) {
+    var lo = Math.min(0, Math.min.apply(null, vals)), hi = Math.max(0, Math.max.apply(null, vals));
+    if (hi - lo < 1e-9) { lo -= 0.01; hi += 0.01; }
+    var raw = (hi - lo) / count, mag = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / mag;
+    var step = (f > 5 ? 10 : f > 2 ? 5 : f > 1 ? 2 : 1) * mag;
+    lo = Math.floor(lo / step - 1e-9) * step;
+    hi = Math.ceil(hi / step + 1e-9) * step;
+    var ticks = [];
+    for (var k = Math.round(lo / step); k <= Math.round(hi / step); k++) ticks.push(k * step);
+    return { lo: lo, hi: hi, step: step, ticks: ticks };
+  }
+  function tickLabel(v, step) {
+    var dec = step >= 0.00999 ? 0 : step >= 0.000999 ? 1 : 2;
+    var s = (Math.abs(v) * 100).toFixed(dec);
+    return +s === 0 ? "0" : sign(v) + s;
+  }
+
+  // ---------- line chart: crosshair, keyboard, end labels, ghost-and-strike ----------
+  var activeHide = null;
+  document.addEventListener("pointerdown", function (e) {
+    if (activeHide && !activeHide.owner.contains(e.target)) { activeHide(); activeHide = null; }
+  });
+
+  function lineChart(host, cfg) {
+    host.textContent = "";
+    var W = Math.max(280, Math.round(host.clientWidth));
+    var wide = W >= 520;
+    var H = cfg.height || (wide ? 284 : 236);
+    var m = { t: 26, r: wide ? 108 : 66, b: 28, l: 40 };
+    var pw = W - m.l - m.r, ph = H - m.t - m.b, sc = cfg.scale;
+    function X(i) { return m.l + i * pw / (N - 1); }
+    function Y(v) { return m.t + (sc.hi - v) / (sc.hi - sc.lo) * ph; }
+
+    var svg = sv("svg", { width: W, height: H, viewBox: "0 0 " + W + " " + H, role: "img", tabindex: "0", "aria-label": cfg.label }, host);
+    if (cfg.describedBy) svg.setAttribute("aria-describedby", cfg.describedBy);
+    sv("rect", { x: 0, y: 0, width: W, height: H, "class": "hit" }, svg);
+    sc.ticks.forEach(function (t) {
+      sv("line", { x1: m.l, x2: m.l + pw, y1: Y(t), y2: Y(t), "class": Math.abs(t) < 1e-12 ? "baseline" : "grid" }, svg);
+      stext(svg, m.l - 8, Y(t) + 4, tickLabel(t, sc.step), "tick", "end");
+    });
+    DAYS.forEach(function (d, i) { stext(svg, X(i), H - 8, dayShort(d), "tick", "middle"); });
+    sv("line", { x1: X(I0), x2: X(I0), y1: m.t - 12, y2: m.t + ph, "class": "day0" }, svg);
+    stext(svg, X(I0) + 5, m.t - 15, "第 0 天", "day0-label");
+
+    var series = cfg.series.slice().sort(function (a, b) { return (b.ghost ? 1 : 0) - (a.ghost ? 1 : 0); });
+    var paths = {};
+    function d(s) { return s.values.map(function (v, i) { return (i ? "L" : "M") + X(i).toFixed(1) + "," + Y(v).toFixed(1); }).join(""); }
+    series.forEach(function (s) { paths[s.id] = sv("path", { d: d(s), "class": "line " + s.cls + (s.ghost ? " ghost" : "") }, svg); });
+    var endLayer = sv("g", {}, svg);
+    var hits = sv("g", {}, svg);
+    series.forEach(function (s) {
+      if (!s.ghost) return;
+      var hp = sv("path", { d: d(s), "class": "hitline" }, hits);
+      hp.addEventListener("pointerenter", function () { strike(s.id); });
+      hp.addEventListener("pointerleave", function () { strike(null); });
+    });
+
+    function drawEnds(list) {
+      endLayer.textContent = "";
+      var xe = X(N - 1);
+      var items = list.map(function (s) { var y = Y(s.values[N - 1]); return { s: s, y0: y, y: y }; })
+        .sort(function (a, b) { return a.y0 - b.y0; });
+      var gap = wide ? 18 : 34;
+      for (var k = 1; k < items.length; k++) if (items[k].y < items[k - 1].y + gap) items[k].y = items[k - 1].y + gap;
+      if (items.length) {
+        var over = items[items.length - 1].y - (m.t + ph);
+        if (over > 0) items.forEach(function (it) { it.y -= over; });
+        var under = m.t - items[0].y;
+        if (under > 0) items.forEach(function (it) { it.y += under; });
+      }
+      items.forEach(function (it) {
+        if (Math.abs(it.y - it.y0) > 2) sv("path", { d: "M" + (xe + 5) + "," + it.y0 + "L" + (xe + 9) + "," + it.y, "class": "leader" }, endLayer);
+        sv("circle", { cx: xe, cy: it.y0, r: 4, "class": "dot " + it.s.dot }, endLayer);
+        if (wide) {
+          var t = stext(endLayer, xe + 11, it.y + 4, it.s.name, "end-name");
+          sv("tspan", { dx: 6, "class": "end-val" }, t).textContent = pct(it.s.values[N - 1]);
+        } else {
+          stext(endLayer, xe + 11, it.y - 2, it.s.name, "end-name");
+          stext(endLayer, xe + 11, it.y + 13, pct(it.s.values[N - 1]), "end-val");
+        }
+      });
+    }
+    var labelled = series.filter(function (s) { return s.label; });
+    drawEnds(labelled);
+
+    var cross = sv("g", { "class": "cross", visibility: "hidden" }, svg);
+    var cl = sv("line", { y1: m.t, y2: m.t + ph }, cross);
+    var cdots = series.filter(function (s) { return !s.ghost; }).map(function (s) { return { s: s, c: sv("circle", { r: 4, "class": "dot " + s.dot }, cross) }; });
+    var tip = h("div", "tip");
+    tip.hidden = true;
+    host.appendChild(tip);
+    var cur = null, struck = null;
+
+    function show(i) {
+      cur = i;
+      var xi = X(i);
+      cl.setAttribute("x1", xi); cl.setAttribute("x2", xi);
+      cdots.forEach(function (o) { o.c.setAttribute("cx", xi); o.c.setAttribute("cy", Y(o.s.values[i])); });
+      cross.setAttribute("visibility", "visible");
+      tip.textContent = "";
+      tip.appendChild(h("div", "tip-title", dayLong(DAYS[i])));
+      series.slice().sort(function (a, b) { return b.values[i] - a.values[i]; }).forEach(function (s) {
+        var row = h("div", "tip-row");
+        row.appendChild(h("span", "key " + s.key));
+        row.appendChild(h("b", null, pct(s.values[i])));
+        row.appendChild(h("span", null, s.name));
+        tip.appendChild(row);
+      });
+      tip.hidden = false;
+      var tw = tip.offsetWidth;
+      var left = xi + 14 + tw > W ? xi - 14 - tw : xi + 14;
+      tip.style.left = Math.max(0, left) + "px";
+      tip.style.top = m.t + "px";
+      activeHide = hide;
+      activeHide.owner = svg;
+    }
+    function hide() { cur = null; cross.setAttribute("visibility", "hidden"); tip.hidden = true; }
+    function fromPointer(e) {
+      var r = svg.getBoundingClientRect();
+      var i = Math.round((e.clientX - r.left - m.l) / (pw / (N - 1)));
+      show(Math.max(0, Math.min(N - 1, i)));
+    }
+    svg.addEventListener("pointermove", fromPointer);
+    svg.addEventListener("pointerdown", fromPointer);
+    svg.addEventListener("pointerleave", function (e) { if (e.pointerType !== "touch") hide(); });
+    svg.addEventListener("focus", function () { show(cur == null ? I0 : cur); });
+    svg.addEventListener("blur", hide);
+    svg.addEventListener("keydown", function (e) {
+      var i = cur == null ? I0 : cur;
+      if (e.key === "ArrowRight") i++;
+      else if (e.key === "ArrowLeft") i--;
+      else if (e.key === "Home") i = 0;
+      else if (e.key === "End") i = N - 1;
+      else if (e.key === "Escape") { hide(); return; }
+      else return;
+      e.preventDefault();
+      show(Math.max(0, Math.min(N - 1, i)));
+    });
+
+    // Ghost and strike: the pointed-at stock comes forward at full weight; state snaps.
+    function strike(id) {
+      if (id === struck) return;
+      struck = id;
+      svg.classList.toggle("dim", !!id);
+      series.forEach(function (s) { if (s.ghost) paths[s.id].classList.toggle("struck", s.id === id); });
+      if (id) svg.insertBefore(paths[id], endLayer);
+      drawEnds(labelled.concat(series.filter(function (s) { return s.id === id; })));
+      if (cfg.onStrike) cfg.onStrike(id);
+    }
+    return { strike: strike };
+  }
+
+  // Redraw charts when their width changes.
+  var ro = new ResizeObserver(function (entries) {
+    entries.forEach(function (en) {
+      var host = en.target, w = Math.round(en.contentRect.width);
+      if (w && w !== host._w) { host._w = w; host._draw(); }
+    });
+  });
+  function mount(host, draw) { host._draw = draw; host._w = Math.round(host.clientWidth); draw(); ro.observe(host); }
+
+  // ---------- figures 1 and 2 ----------
+  var mainScale = scaleOf([].concat(S.paths.hike.bank, S.paths.hike.life, S.paths.cut.bank, S.paths.cut.life), 4);
+  DIRS.forEach(function (dir) {
+    var host = document.getElementById("chart-" + dir);
+    var series = [
+      { id: "bank", name: "銀行型", cls: "s-bank", dot: "d-bank", key: "k-bank", values: S.paths[dir].bank, label: true },
+      { id: "life", name: "壽險型", cls: "s-life", dot: "d-life", key: "k-life", values: S.paths[dir].life, label: true }
+    ];
+    mount(host, function () {
+      lineChart(host, { series: series, scale: mainScale, label: (dir === "hike" ? "圖 1：" : "圖 2：") + DIR[dir] + "前後兩組的平均累積異常報酬", describedBy: "sum-" + dir });
+    });
+    // table view twin
+    var t = h("table", "stat mini");
+    var hr = t.createTHead().insertRow();
+    ["交易日", "銀行型", "壽險型"].forEach(function (x) { var th = h("th", null, x); th.scope = "col"; hr.appendChild(th); });
+    var tb = t.createTBody();
+    DAYS.forEach(function (dd, i) {
+      var r = tb.insertRow();
+      var th = h("th", null, dayLong(dd)); th.scope = "row"; r.appendChild(th);
+      r.appendChild(h("td", null, pct(S.paths[dir].bank[i])));
+      r.appendChild(h("td", null, pct(S.paths[dir].life[i])));
+    });
+    document.getElementById("tv-" + dir).appendChild(t);
+  });
+
+  // ---------- table 1 ----------
+  var t1 = document.getElementById("t1-body");
+  DIRS.forEach(function (dir) {
+    var n = dir === "hike" ? S.meta.n_hike : S.meta.n_cut;
+    var gr = t1.insertRow(); gr.className = "group";
+    var gth = h("th", null, DIR[dir] + "（" + n + " 次）"); gth.colSpan = 6; gth.scope = "colgroup"; gr.appendChild(gth);
+    GROUPS.forEach(function (g) {
+      var r = t1.insertRow();
+      var th = h("th", null, GROUP[g]); th.scope = "row"; r.appendChild(th);
+      WINS.forEach(function (w) {
+        var c = S.summary[dir][g][w];
+        var td = h("td"); td.id = "t-" + dir + "-" + g + "-" + w;
+        td.appendChild(h("span", "v", pct(c.mean)));
+        td.appendChild(h("span", "p" + (sig(c.p) ? " sig" : ""), "p " + pval(c.p)));
+        r.appendChild(td);
+      });
+      var pp = S.summary[dir][g].placebo_p;
+      var tdp = h("td"); tdp.id = "t-" + dir + "-" + g + "-placebo";
+      tdp.appendChild(h("span", "v" + (sig(pp) ? " sig" : ""), pval(pp)));
+      r.appendChild(tdp);
+    });
+  });
+
+  // ---------- chart summaries (every number links to its table 1 cell) ----------
+  var PROSE = { bank: "銀行型", life: "壽險型", diff: "兩組的差" };
+  function joinNames(a) { return a.length === 2 ? a.join("和") : a.join("、"); }
+  DIRS.forEach(function (dir) {
+    var s = S.summary[dir], n = dir === "hike" ? S.meta.n_hike : S.meta.n_cut;
+    function num(g, w) { return ref(pct(s[g][w].mean), "#t-" + dir + "-" + g + "-" + w); }
+    function tp(g) { return ref(pval(s[g].d0_4.p), "#t-" + dir + "-" + g + "-d0_4"); }
+    function pp(g) { return ref(pval(s[g].placebo_p), "#t-" + dir + "-" + g + "-placebo"); }
+    var box = document.getElementById("sum-" + dir), p1 = h("p"), p2 = h("p");
+    box.textContent = "";
+    box.appendChild(p1);
+    box.appendChild(p2);
+    var pre = GROUPS.filter(function (g) { return sig(s[g].pre.p); }).map(function (g) { return PROSE[g]; });
+    para(p1, [DIR[dir] + "共 " + n + " 次。宣布前 5 天：銀行型平均 ", num("bank", "pre"), "、壽險型 ", num("life", "pre"), "，",
+      pre.length ? joinNames(pre) + "在宣布前已經先動（t 檢定 p < 0.05）。" : "t 檢定看不出有先動。",
+      "宣布後 5 天（第 0 到 +4 天）：銀行型 ", num("bank", "d0_4"), "、壽險型 ", num("life", "d0_4"), "，兩組的差（壽險型減銀行型）", num("diff", "d0_4"), "。"]);
+    var parts = ["是不是運氣？5 天的 p 值（t 檢定／安慰劑檢定）："];
+    GROUPS.forEach(function (g, k) { parts.push((k ? "，" : "") + PROSE[g] + " ", tp(g), "／", pp(g)); });
+    parts.push("。");
+    var kind = {};
+    GROUPS.forEach(function (g) {
+      var a = sig(s[g].d0_4.p), b = sig(s[g].placebo_p);
+      kind[g] = a && b ? "both" : !a && !b ? "none" : a ? "t" : "placebo";
+    });
+    function named(k) { return GROUPS.filter(function (g) { return kind[g] === k; }).map(function (g) { return PROSE[g]; }); }
+    if (named("none").length === GROUPS.length) parts.push("都大於 0.05，看不出和 0 有差別。");
+    else {
+      if (named("both").length) parts.push(joinNames(named("both")) + "兩種檢定都小於 0.05，不太像是運氣。");
+      ["placebo", "t"].forEach(function (k) {
+        if (named(k).length) parts.push(joinNames(named(k)) + "只有" + (k === "t" ? " t 檢定" : "安慰劑檢定") + "小於 0.05，兩種檢定不一致（原因見", ref("〈兩種檢定為什麼會不一致〉", "#why-split"), "）。");
+      });
+      if (named("none").length) parts.push(joinNames(named("none")) + "兩種都大於 0.05。");
+    }
+    para(p2, parts);
+  });
+
+  // ---------- event register ----------
+  var events = S.events.slice().sort(function (a, b) { return a.id < b.id ? -1 : 1; });
+  var firstSeen = {};
+  events.forEach(function (e) { Object.keys(e.stock_paths).forEach(function (sid) { if (!(sid in firstSeen)) firstSeen[sid] = e.id; }); });
+  var priceIndex = S.meta.price_index_events || [];
+  var maxAbs = Math.max.apply(null, events.map(function (e) { return Math.max(Math.abs(e.bank.d0_4 || 0), Math.abs(e.life.d0_4 || 0)); }));
+  var D = maxAbs * 1.08, TICK = D > 0.1 ? 0.1 : 0.05;
+  function at(v) { return (50 + Math.max(-1, Math.min(1, v / D)) * 50).toFixed(2) + "%"; }
+  var scale = document.getElementById("strip-scale");
+  [-TICK, 0, TICK].forEach(function (v) { var sp = h("span", null, v ? sign(v) + Math.round(TICK * 100) + "%" : "0"); sp.style.left = at(v); scale.appendChild(sp); });
+
+  var list = document.getElementById("evlist");
+  var rows = [];
+  events.forEach(function (e) {
+    var det = h("details", "ev"); det.id = "e-" + e.id; det.dataset.dir = e.direction;
+    var sm = h("summary");
+    function cell(cls, label, text) { var c = h("span", cls); if (label) c.appendChild(h("span", "sr-only", label)); c.appendChild(document.createTextNode(text)); sm.appendChild(c); }
+    cell("c-date", "宣布日 ", e.announce_date);
+    cell("c-chg", null, (e.direction === "hike" ? "升 " : "降 ") + size(e.change_pp));
+    cell("c-rate num", "，新利率 ", rate(e.new_rate));
+    cell("num", "，銀行型 5 天 ", pct(e.bank.d0_4));
+    cell("num", "，壽險型 5 天 ", pct(e.life.d0_4));
+    var strip = h("span", "c-strip"); strip.setAttribute("aria-hidden", "true");
+    strip.appendChild(h("span", "track")); strip.appendChild(h("span", "zero"));
+    [["bank", e.bank.d0_4], ["life", e.life.d0_4]].forEach(function (p) {
+      if (p[1] == null) return;
+      var dot = h("span", "sd sd-" + p[0]); dot.style.left = at(p[1]); strip.appendChild(dot);
+    });
+    sm.appendChild(strip);
+    var chev = h("span", "chev"); chev.setAttribute("aria-hidden", "true"); sm.appendChild(chev);
+    det.appendChild(sm);
+    det.addEventListener("toggle", function () {
+      if (det.open) {
+        if (!det._built) { det._built = true; det.appendChild(detail(e)); }
+        try { history.replaceState(null, "", "#" + det.id); } catch (err) { /* file:// may refuse; the hash is a convenience */ }
+      } else if (location.hash === "#" + det.id) {
+        try { history.replaceState(null, "", location.pathname + location.search); } catch (err) { /* see above */ }
+      }
+    });
+    list.appendChild(det);
+    rows.push(det);
+  });
+
+  document.querySelectorAll('input[name="dir"]').forEach(function (r) {
+    r.addEventListener("change", function () {
+      rows.forEach(function (det) { det.hidden = !(r.value === "all" || det.dataset.dir === r.value); });
+    });
+  });
+
+  function linkify(text) {
+    var frag = document.createDocumentFragment();
+    text.split(/(https?:\/\/[A-Za-z0-9\-._~:\/?#\[\]@!$&'()*+,;=%]+)/).forEach(function (part, k) {
+      if (k % 2) { var a = h("a", null, "連結"); a.href = part; a.rel = "noopener"; frag.appendChild(a); }
+      else if (part) frag.appendChild(document.createTextNode(part));
+    });
+    return frag;
+  }
+
+  function detail(e) {
+    var body = h("div", "ev-body");
+    var verb = e.direction === "hike" ? "升" : "降";
+    body.appendChild(h("p", "ev-title", DIR[e.direction] + " " + size(e.change_pp) + " 個百分點，重貼現率" + verb + "為 " + rate(e.new_rate)));
+
+    var dl = h("dl", "ev-facts");
+    function fact(k, v) { dl.appendChild(h("dt", null, k)); var dd = h("dd"); if (typeof v === "string") dd.textContent = v; else dd.appendChild(v); dl.appendChild(dd); }
+    fact("宣布", e.announce_date + "（" + weekday(e.announce_date) + "）" + (e.announce_time ? " " + e.announce_time : "") + "，" + (e.session === "臨時" ? "臨時決定" : "定期理監事會"));
+    fact("生效", e.effective_date);
+    var when = h("span", "when" + (e.assumed ? " assumed" : ""));
+    if (e.assumed) {
+      when.appendChild(h("span", "flag", "宣布時間為推定"));
+      when.appendChild(document.createTextNode("：查不到確切時間，當作收盤後宣布，第 0 天取下一個交易日 " + e.day0 + "。"));
+    } else if (e.day0 === e.announce_date) {
+      when.textContent = e.day0 + "：宣布時間 " + e.announce_time + " 在 13:30 收盤前，當天就能反應。";
+    } else {
+      when.textContent = e.day0 + "：宣布時間 " + e.announce_time + " 在收盤後，第 0 天是下一個交易日。";
+    }
+    fact("第 0 天", when);
+    var src = h("a", null, "央行新聞稿"); src.href = e.source_url; src.rel = "noopener";
+    fact("來源", src);
+    if (e.note) fact("附註", linkify(e.note));
+    var pi = priceIndex.indexOf(e.id) >= 0;
+    if (pi) fact("大盤", "這次用發行量加權股價指數（價格指數，不含股利），因為含息的報酬指數 2003 年才開始。");
+    body.appendChild(dl);
+
+    // chart: every stock as a ghost in its group's hue, the market in ink
+    var head = h("p", "exhibit-head");
+    head.appendChild(h("span", "exhibit-title", pi ? "各股（含息）和大盤（價格指數）的累積報酬，從第 −5 天開始算" : "各股和大盤的累積報酬（含息，從第 −5 天開始算）"));
+    head.appendChild(h("span", "unit", "單位：%"));
+    body.appendChild(head);
+    var host = h("div", "chart");
+    body.appendChild(host);
+    var ids = BANK.concat(LIFE);
+    var series = ids.filter(function (sid) { return e.stock_paths[sid]; }).map(function (sid) {
+      var b = BANK.indexOf(sid) >= 0;
+      return { id: sid, name: NAMES[sid], cls: b ? "s-bank" : "s-life", dot: b ? "d-bank" : "d-life", key: b ? "k-bank" : "k-life", values: e.stock_paths[sid], ghost: true };
+    });
+    series.push({ id: "mkt", name: "大盤", cls: "s-market", dot: "d-market", key: "k-market", values: e.market_path, label: true });
+    var all = [];
+    series.forEach(function (s) { all = all.concat(s.values); });
+    var sc = scaleOf(all, 4);
+    var items = {};
+    var chart = null;
+    mount(host, function () {
+      chart = lineChart(host, {
+        series: series, scale: sc, height: host.clientWidth < 520 ? 230 : 260,
+        label: e.announce_date + " " + DIR[e.direction] + "前後各股和大盤的累積報酬",
+        onStrike: function (id) { Object.keys(items).forEach(function (k) { items[k].classList.toggle("on", k === id); }); }
+      });
+    });
+    function stockItem(sid) {
+      var b = BANK.indexOf(sid) >= 0, path = e.stock_paths[sid];
+      var li = h("li", path ? null : "hollow");
+      li.appendChild(h("span", "key " + (b ? "k-bank" : "k-life")));
+      var nm = h("span", "nm", NAMES[sid]); nm.appendChild(h("span", "code", sid)); li.appendChild(nm);
+      if (path) {
+        li.appendChild(h("span", "val", pct(path[N - 1])));
+        li.tabIndex = 0;
+        li.setAttribute("aria-label", NAMES[sid] + " " + (b ? "銀行型" : "壽險型") + "，第 −5 到 +4 天累積報酬 " + pct(path[N - 1]));
+        ["pointerenter", "focus"].forEach(function (ev) { li.addEventListener(ev, function () { if (chart) chart.strike(sid); }); });
+        ["pointerleave", "blur"].forEach(function (ev) { li.addEventListener(ev, function () { if (chart) chart.strike(null); }); });
+        items[sid] = li;
+      } else {
+        li.appendChild(h("span", "why", e.id < firstSeen[sid] ? "當時還沒上市" : "資料不完整，未納入"));
+      }
+      return li;
+    }
+    var mk = h("li");
+    mk.appendChild(h("span", "key k-market"));
+    mk.appendChild(h("span", "nm", pi ? "大盤（價格指數）" : "大盤（含息）"));
+    mk.appendChild(h("span", "val", pct(e.market_path[N - 1])));
+    var mul = h("ul", "stocks market");
+    mul.appendChild(mk);
+    body.appendChild(mul);
+    var cols = h("div", "stockcols");
+    [["銀行型", BANK], ["壽險型", LIFE]].forEach(function (grp) {
+      var col = h("div");
+      col.appendChild(h("p", "stockcol-head", grp[0] + " " + grp[1].length + " 檔"));
+      var ul = h("ul", "stocks");
+      grp[1].forEach(function (sid) { ul.appendChild(stockItem(sid)); });
+      col.appendChild(ul);
+      cols.appendChild(col);
+    });
+    body.appendChild(cols);
+    body.appendChild(h("p", "source", "資料來源同圖 1。"));
+
+    // this event's windows
+    var head2 = h("p", "exhibit-head");
+    head2.style.marginTop = "1.75rem";
+    head2.appendChild(h("span", "exhibit-title", "這次的累積異常報酬"));
+    head2.appendChild(h("span", "unit", "單位：%"));
+    body.appendChild(head2);
+    var t = h("table", "stat mini");
+    var hr = t.createTHead().insertRow();
+    ["視窗", "銀行型", "壽險型", "壽險型 − 銀行型"].forEach(function (x) { var th = h("th", null, x); th.scope = "col"; hr.appendChild(th); });
+    var tb = t.createTBody();
+    WINS.forEach(function (w) {
+      var r = tb.insertRow();
+      var th = h("th", null, WIN[w]); th.scope = "row"; r.appendChild(th);
+      var b = e.bank[w], l = e.life[w];
+      [b, l, b == null || l == null ? null : l - b].forEach(function (v) { r.appendChild(h("td", null, pct(v))); });
+    });
+    var wrap = h("div", "table-scroll");
+    wrap.appendChild(t);
+    body.appendChild(wrap);
+    body.appendChild(h("p", "source", "資料來源同圖 1。"));
+    return body;
+  }
+
+  // ---------- table 2: excluding 2008-2009 ----------
+  (function () {
+    var t = document.getElementById("t2"), x = S.robust.ex_crisis;
+    var hr = t.createTHead().insertRow();
+    var th0 = h("th", null, "組別"); th0.scope = "col"; hr.appendChild(th0);
+    DIRS.forEach(function (dir) {
+      [["全部", S.summary[dir].bank.d0_4.n], ["排除後", x[dir].bank.d0_4.n]].forEach(function (c) {
+        var th = h("th", null, DIR[dir]); th.scope = "col";
+        th.appendChild(h("span", "sub", c[0] + " " + c[1] + " 次"));
+        hr.appendChild(th);
+      });
+    });
+    var tb = t.createTBody();
+    GROUPS.forEach(function (g) {
+      var r = tb.insertRow();
+      var th = h("th", null, GROUP[g]); th.scope = "row"; r.appendChild(th);
+      DIRS.forEach(function (dir) {
+        [S.summary[dir][g].d0_4, x[dir][g].d0_4].forEach(function (c) {
+          var td = h("td");
+          td.appendChild(h("span", "v", pct(c.mean)));
+          td.appendChild(h("span", "p" + (sig(c.p) ? " sig" : ""), "p " + pval(c.p)));
+          r.appendChild(td);
+        });
+      });
+    });
+    var parts = ["排除 2008–2009 年的事件後，" + DIRS.map(function (dir) { return DIR[dir] + "剩 " + x[dir].bank.d0_4.n + " 次"; }).join("、") + "。"];
+    var flips = [], sg = [];
+    DIRS.forEach(function (dir, k) {
+      parts.push(DIR[dir] + "：" + GROUPS.map(function (g) { return PROSE[g] + " " + pct(x[dir][g].d0_4.mean); }).join("、") + (k ? "。" : "；"));
+      GROUPS.forEach(function (g) {
+        var a = S.summary[dir][g].d0_4.mean, b = x[dir][g].d0_4.mean;
+        if (Math.sign(a) !== Math.sign(b)) flips.push(DIR[dir] + "的" + PROSE[g] + "（全部 " + pct(a) + "，排除後 " + pct(b) + "）");
+        if (sig(x[dir][g].d0_4.p)) sg.push(DIR[dir] + "的" + PROSE[g]);
+      });
+    });
+    parts.push(flips.length ? "方向和全部事件不同的有：" + flips.join("、") + "；其他方向不變。" : "方向都和全部事件一樣。");
+    parts.push(sg.length ? joinNames(sg) + "的 t 檢定 p 小於 0.05。" : "t 檢定都不顯著。");
+    para(document.getElementById("sum-t2"), parts);
+  })();
+
+  // ---------- table 3: by stock ----------
+  (function () {
+    var t = document.getElementById("t3"), ps = S.robust.per_stock;
+    var hr = t.createTHead().insertRow();
+    ["股票", "升息", "降息"].forEach(function (x, k) { var th = h("th", null, x); th.scope = "col"; if (k) th.appendChild(h("span", "sub", "5 天平均")); hr.appendChild(th); });
+    var tb = t.createTBody();
+    [["銀行型", BANK], ["壽險型", LIFE]].forEach(function (grp) {
+      var gr = tb.insertRow(); gr.className = "group";
+      var gth = h("th", null, grp[0] + " " + grp[1].length + " 檔"); gth.colSpan = 3; gth.scope = "colgroup"; gr.appendChild(gth);
+      grp[1].forEach(function (sid) {
+        var r = tb.insertRow();
+        var th = h("th", null, NAMES[sid] + " " + sid); th.scope = "row"; r.appendChild(th);
+        DIRS.forEach(function (dir) {
+          var c = ps[dir][sid], td = h("td");
+          td.appendChild(h("span", "v", c ? pct(c.mean) : "—"));
+          td.appendChild(h("span", "p", c ? c.n + " 次" : "0 次"));
+          r.appendChild(td);
+        });
+      });
+    });
+    function desc(ids, dir) {
+      var vals = ids.map(function (sid) { return ps[dir][sid] && ps[dir][sid].mean; }).filter(function (v) { return v != null; });
+      var neg = vals.filter(function (v) { return v < 0; }).length, pos = vals.filter(function (v) { return v > 0; }).length;
+      return vals.length + " 檔" + (neg === vals.length ? "都是負的" : pos === vals.length ? "都是正的" : "有正有負") +
+        "（" + pct(Math.min.apply(null, vals)) + " 到 " + pct(Math.max.apply(null, vals)) + "）";
+    }
+    var parts = DIRS.map(function (dir) { return DIR[dir] + "時，壽險型 " + desc(LIFE, dir) + "；銀行型 " + desc(BANK, dir) + "。"; });
+    parts.push("一組裡的股票都往同一個方向，那組的平均就不是靠單一一檔撐起來的。");
+    para(document.getElementById("sum-t3"), parts);
+  })();
+
+  // Reopen an event named in the URL.
+  var target = decodeURIComponent(location.hash.slice(1));
+  if (target.indexOf("e-") === 0) {
+    var det = document.getElementById(target);
+    if (det && det.tagName === "DETAILS") { det.open = true; det.scrollIntoView(); }
+  }
+})();
+</script>
+</body>
+</html>
