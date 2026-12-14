@@ -53,3 +53,13 @@ def test_headline_font_covers_headline():
     assert (fonts / "headline.woff2").exists()
     covered = (fonts / "headline-chars.txt").read_text(encoding="utf-8")
     assert set(_headline()) <= set(covered), "rerun tools/headline_font.py after changing the headline"
+
+
+def test_close_cuts_are_a_pre_window_caveat_not_a_reason_the_tests_split():
+    # From the trading calendar: 2008-09-26 → 10-09 and 2008-10-30 → 11-10 are 8 and 7 trading days apart,
+    # so their 5-day windows share no day; only the later cut's 宣布前 5 天 holds the earlier cut's reaction
+    why = HTML[HTML.index('id="why-split"'):HTML.index("<h3>穩健性檢查</h3>")]
+    limits = HTML[HTML.index("<h3>限制</h3>"):]
+    assert "重疊" not in why
+    for day in ("2008-09-26", "2008-10-09", "2008-10-30", "2008-11-10"):
+        assert day in limits
