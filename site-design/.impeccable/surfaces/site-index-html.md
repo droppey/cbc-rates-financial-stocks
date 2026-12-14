@@ -11,11 +11,11 @@ Mode: Read. Code-led (Read surfaces build in code). One static page, zh-Hant, da
 
 Audience and job: a finance interviewer opens the link from a résumé, often on a phone, and must find the answer, see the evidence behind it, and judge how sure it is within a few minutes. The student also uses the methods section to prepare for interviews.
 
-Constraints: no external resources, no fetch, works from file://; light and dark follow the system; readable at 390px; numbers as signed percentages with 2 decimals and the minus sign 「−」; `<!-- HEADLINE -->` stays a placeholder until Task 7.
+Constraints: no external resources, no fetch, works from file://; light and dark follow the system; readable at 390px; numbers as signed percentages with 2 decimals and the minus sign 「−」; the headline is set in the Headline Serif subset built by tools/headline_font.py.
 
 Memorable moment: opening any one of the 42 decisions and watching its ten stocks as faint lines against the market, then pointing at one stock and having it strike forward.
 
-Unresolved: the headline (Task 7, user confirms); whether the user's name appears (spec §11).
+Unresolved: whether the user's name appears (spec §11). The headline was confirmed by the user in Task 7.
 
 ## Direction contract
 

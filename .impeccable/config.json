@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "site/index.html"
+        ],
+        "createdAt": "2026-12-14T07:37:34.200Z",
+        "reason": "Agent: query-strip left cells align with the full-width rule like a table's first column; filter segments fill the segmented-control frame and inset their text 8px/16px"
+      }
+    ]
+  }
+}

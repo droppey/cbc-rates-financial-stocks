@@ -7,6 +7,8 @@
 <meta name="description" content="2002–2024 年央行 42 次調整重貼現率前後，銀行型與壽險型金控相對大盤的股價反應：事件研究、t 檢定與安慰劑檢定。">
 <link rel="icon" href="data:,">
 <style>
+/* The headline's own face: Noto Serif TC Bold, cut to the headline's characters by tools/headline_font.py */
+@font-face { font-family: "Headline Serif"; src: url("fonts/headline.woff2") format("woff2"); font-weight: 700; font-display: swap; }
 :root {
   color-scheme: light;
   --paper: #ffffff;
@@ -78,7 +80,7 @@ p { margin: 0 0 1em; }
 /* Masthead: the double rule of a statistics release */
 .masthead { margin-top: 2rem; border-top: 4px solid var(--ink); }
 .masthead::before { content: ""; display: block; margin-top: 3px; border-top: 1px solid var(--ink); }
-.headline { font-size: 1.875rem; line-height: 1.4; font-weight: 700; letter-spacing: 0.01em; margin: 1.5rem 0 0; text-wrap: balance; }
+.headline { font-family: "Headline Serif", var(--sans); font-size: 1.875rem; line-height: 1.4; font-weight: 700; letter-spacing: 0.01em; margin: 1.5rem 0 0; text-wrap: balance; }
 .headline:empty { display: none; }
 .dek { font-size: 1.125rem; line-height: 1.6; color: var(--ink-2); margin: 1rem 0 1.5rem; }
 .query { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--ink); }
@@ -263,7 +265,7 @@ footer { margin-top: 4rem; border-top: 2px solid var(--ink); padding-top: 0.75re
 <div class="wrap">
 
 <header class="masthead">
-  <h1 class="headline"><!-- HEADLINE --></h1>
+  <h1 class="headline">降息後 5 天，壽險型金控平均落後大盤 1.66%、比銀行型多落後 1.49%，方向是壽險較吃虧，但不顯著；升息前後，兩組看不出差別。</h1>
   <p class="dek">央行升息、降息之後，銀行股和壽險股怎麼反應？<span class="nw">2002–2024</span> 年 42 次利率調整的股價反應。</p>
   <dl class="query">
     <div><dt>事件</dt><dd>央行調整重貼現率</dd></div>
@@ -377,7 +379,7 @@ footer { margin-top: 4rem; border-top: 2px solid var(--ink); padding-top: 0.75re
       <dt>安慰劑檢定</dt>
       <dd>從沒有事件的普通交易日裡（每次事件前後 10 個交易日都避開），隨機抽出跟真實事件一樣多的日子，算它們 5 天 CAR 的平均，重複 1,000 次。p 值是隨機結果跟真實結果一樣極端的比例。只用在 5 天的視窗。</dd>
       <dt>這頁的規則</dt>
-      <dd>兩種檢定的 p 都小於 0.05，才說結果明顯；只有一種小於 0.05，就寫成兩種檢定不一致。</dd>
+      <dd>兩種檢定的 p 都小於 0.05，才說結果明顯；只有一種小於 0.05，就算不顯著，並寫出兩種檢定不一致。</dd>
     </dl>
 
     <h3 id="why-split">兩種檢定為什麼會不一致</h3>

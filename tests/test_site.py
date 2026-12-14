@@ -1,3 +1,4 @@
+import json
 import re
 
 from study.config import ROOT
@@ -25,3 +26,30 @@ def test_site_states_required_limitations():
 
 def test_site_explains_2002_price_index():
     assert "價格指數" in HTML
+
+
+def test_headline_filled():
+    assert "<!-- HEADLINE -->" not in HTML
+
+
+def _headline():
+    return re.search(r'<h1 class="headline">(.*?)</h1>', HTML, re.S).group(1)
+
+
+def test_headline_matches_data():
+    js = (ROOT / "site" / "data.js").read_text(encoding="utf-8")
+    summary = json.loads(js[js.index("{"):js.rindex("}") + 1])["summary"]
+    head = _headline()
+    assert f"{-summary['cut']['life']['d0_4']['mean'] * 100:.2f}%" in head  # 落後大盤 1.66%
+    assert f"{-summary['cut']['diff']['d0_4']['mean'] * 100:.2f}%" in head  # 比銀行型多落後 1.49%
+    # 「不顯著」 and 「看不出差別」 stand only while no result passes both tests
+    for d, g in (("cut", "life"), ("cut", "diff"), ("hike", "diff")):
+        s = summary[d][g]
+        assert not (s["d0_4"]["p"] < 0.05 and s["placebo_p"] < 0.05)
+
+
+def test_headline_font_covers_headline():
+    fonts = ROOT / "site" / "fonts"
+    assert (fonts / "headline.woff2").exists()
+    covered = (fonts / "headline-chars.txt").read_text(encoding="utf-8")
+    assert set(_headline()) <= set(covered), "rerun tools/headline_font.py after changing the headline"
