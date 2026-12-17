@@ -7,7 +7,7 @@ import pandas as pd
 import typst
 
 from study import eventstudy as es
-from study import events, export, net, power, prices
+from study import events, export, figures, net, power, prices
 from study.config import (BANK, CRISIS_YEARS, DATA_END, DATA_START, HI, LIFE, LO, NAMES, PAPER, PDF, PDF_TIMESTAMP,
                           POWER_EFFECTS, RAW, RESULTS_JSON, ROOT, SINCE)
 
@@ -76,6 +76,7 @@ def main() -> None:
     export.write_data_js(clean, OUT)
     # Power is for the paper only (added after the site went live), so data.js stays as published.
     export.write_json(clean | {"power": power_block(per_event)}, RESULTS_JSON)
+    figures.draw_all(clean, PAPER)
 
     for d, label in (("hike", "升息"), ("cut", "降息")):
         for g in GROUPS:
