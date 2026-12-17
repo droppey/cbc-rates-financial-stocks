@@ -33,13 +33,23 @@
 
 Python 3.13 以後連證交所、央行網站會出現憑證錯誤（Missing Subject Key Identifier），所以程式把 `ssl` 的 `VERIFY_X509_STRICT` 旗標關掉；憑證鏈和網域照樣驗證。
 
+## 論文
+
+英文 working paper：[`site/cbc-rates-financial-stocks.pdf`](site/cbc-rates-financial-stocks.pdf)（[線上版](https://droppey.github.io/cbc-rates-financial-stocks/cbc-rates-financial-stocks.pdf)）。內容和網站是同一份結果，另外加上文獻、逐次事件表，以及事後補算的檢定力：降息只有 15 次，差距要到大約 2.9 個百分點，t 檢定才有八成機會測出來。
+
+論文裡的數字全部從 `results/results.json` 讀進來（`run.py` 寫網站資料時同時寫出這份檔案；檢定力只放在這份檔案，網站資料不變），結論句旁邊有檢查，結果改變時編譯會失敗。只重編 PDF：
+
+```bash
+uv run python run.py paper
+```
+
 ## 怎麼跑
 
 需要 [uv](https://docs.astral.sh/uv/)。
 
 ```bash
 uv sync                  # 安裝套件
-uv run python run.py     # 抓資料、算結果，寫出 site/data.js
+uv run python run.py     # 抓資料、算結果，寫出 site/data.js、results/results.json、論文的圖和 PDF
 uv run pytest            # 不連網的測試
 uv run pytest -m live    # 連網的對帳測試：抽樣比對 FinMind 和證交所的收盤價
 ```
@@ -54,6 +64,8 @@ uv run --no-project --with fonttools --with brotli python tools/headline_font.py
 
 - `study/`：下載與快取、事件表、含息報酬、事件研究與檢定、輸出網站資料
 - `run.py`：跑完整個研究
+- `paper/`：論文原稿（Typst）、參考文獻和圖；PDF 輸出到 `site/`
+- `results/results.json`：論文讀的結果
 - `site/`：結果網站，單一 HTML 加手寫 SVG 圖表，不連外部資源
 - `tests/`：測試
 - `data/announcements.csv`：每次調整的宣布日期、時間和新聞稿網址

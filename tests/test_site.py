@@ -69,3 +69,8 @@ def test_footer_credits_the_author_and_links_the_code():
     footer = HTML[HTML.index("<footer>"):HTML.index("</footer>")]
     assert "droppey" in footer
     assert 'href="https://github.com/droppey/cbc-rates-financial-stocks"' in footer
+
+
+def test_site_links_paper():
+    assert 'href="cbc-rates-financial-stocks.pdf"' in HTML
+    assert (ROOT / "site" / "cbc-rates-financial-stocks.pdf").stat().st_size > 50_000
