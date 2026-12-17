@@ -35,6 +35,9 @@
 #let worst = cuts.sorted(key: diff).first()
 #let rest = cuts.filter(e => e.id != worst.id).map(diff)
 #let rest-mean = rest.sum() / rest.len()
+#let calm-rest = cuts.filter(e => not crisis(e) and e.id != worst.id).map(diff)
+#let calm-rest-mean = calm-rest.sum() / calm-rest.len()
+#let crisis-mean = cuts.filter(crisis).map(diff).sum() / n-crisis-cuts
 #let timed = ev.filter(e => not e.assumed).len()
 #let unscheduled = ev.filter(e => e.session != "定期")
 #let names = (
@@ -61,6 +64,8 @@
 #assert(n-crisis-cuts * 2 >= cuts.len() - 1)
 #assert(worst.id == r.meta.price_index_events.first() and rest-mean < 0 and rest-mean > C.diff.d0_4.mean)
 #assert(X.cut.diff.d0_4.mean < 0 and X.cut.diff.d0_4.p > 0.05 and X.hike.diff.d0_4.p > 0.05)
+#assert(not crisis(worst) and calm-rest-mean < 0 and calm-rest-mean > crisis-mean and crisis-mean > X.cut.diff.d0_4.mean)
+#assert(calm-rest.len() == X.cut.diff.d0_4.n - 1)
 #assert(life-ids.all(i => PS.cut.at(i).mean < 0) and bank-like-life.len() == 2)
 #assert(PW.cut.mde > calc.abs(C.diff.d0_4.mean) and PW.hike.mde < PW.cut.mde and pw("cut", "0.03") > 0.8)
 #assert(pw("cut", "0.01") < 0.5 and pw("cut", "0.02") < 0.5 and pw("hike", "0.02") > 0.8)
@@ -68,6 +73,7 @@
 #assert(PW.hike.sd < PW.cut.sd)
 #assert(timed + ev.filter(e => e.assumed).len() == ev.len())
 #assert(years.first() == "2002" and years.last() == "2024")
+#assert(("2008-09-26", "2008-10-09", "2008-10-30", "2008-11-10").all(d => cuts.map(e => e.day0).contains(d)))  // the overlapping pairs named in Limitations
 
 #metadata((cut_diff_sig: sig(C.diff), cut_diff_negative: C.diff.d0_4.mean < 0)) <headline>
 
@@ -134,13 +140,13 @@ The abnormal return of a stock is its return minus the market return. For each d
 
 The _t_-test asks whether the mean across decisions is zero. The placebo test asks how unusual the mean is against ordinary days. It draws as many random days as there are decisions in the direction tested, keeping every draw more than ten trading days from any decision, computes the same days 0 to 4 statistic on them, and repeats this 1,000 times. Its two-sided _p_-value is the share of draws at least as far from zero as the actual mean. The placebo test is run for the days 0 to 4 window, the main one.
 
-Two robustness checks were planned: dropping the decisions of 2008 and 2009, when cuts coincided with the global financial crisis, and looking at each stock separately to see whether one stock drives a group.
+Two robustness checks were planned: dropping the decisions of 2008 and 2009, when cuts coincided with the global financial crisis, and looking at each stock separately to see whether one stock drives a group. A market-model benchmark was listed as optional and was not run.
 
 The power calculation was not planned. For the days 0 to 4 difference, I take the standard deviation across decisions as given and compute the power of the two-sided 5 percent _t_-test at differences of one, two and three percentage points, and the minimum detectable effect, the difference found 80 percent of the time. I do not report power at the observed difference, which only restates the _p_-value.
 
 = Results
 
-@fig-paths shows the mean CAR of both groups from day −5. Around cuts the life-insurance group falls steadily from day 0 while the bank group dips and recovers; around increases the two lines stay close and near zero. @tab-main gives the numbers.
+@fig-paths shows the mean CAR of both groups from day −5. Around cuts the life-insurance group falls steadily from day 0 while the bank group dips and recovers; around increases the two lines stay close together. @tab-main gives the numbers.
 
 #figure(
   image("fig1_paths.svg", width: 100%),
@@ -149,7 +155,7 @@ The power calculation was not planned. For the days 0 to 4 difference, I take th
 
 #let row(name, g) = (name, ..("pre", "d0", "d0_2", "d0_4").map(w => [#spc(g.at(w).mean) \ #text(size: 8pt)[(#fmt(g.at(w).p, d: 3))]]), fmt(g.placebo_p, d: 3))
 #figure(
-  table(
+  block(width: 100%)[#table(
     columns: (auto, 1fr, 1fr, 1fr, 1fr, auto),
     align: (left, right, right, right, right, right),
     rule(0.8pt),
@@ -160,14 +166,14 @@ The power calculation was not planned. For the days 0 to 4 difference, I take th
     panel(6)[Rate increases (_n_ = #r.meta.n_hike)],
     ..row("Bank type", H.bank), ..row("Life type", H.life), ..row("Life minus bank", H.diff),
     rule(0.8pt),
-  ),
+  )
+  #note[Each observation is one decision: the equal-weighted mean CAR of the group's stocks, or the life-minus-bank difference. Placebo _p_-values come from 1,000 draws of random days away from all decisions. A result counts as significant only if both the days 0 to 4 _t_-test and the placebo test give _p_ below 0.05.]],
   caption: [Mean CAR by window, with _t_-test _p_-values in parentheses.],
 ) <tab-main>
-#note[Each observation is one decision: the equal-weighted mean CAR of the group's stocks, or the life-minus-bank difference. Placebo _p_-values come from 1,000 draws of random days away from all decisions. A result counts as significant only if both the days 0 to 4 _t_-test and the placebo test give _p_ below 0.05.]
 
-The cut result builds over the week: the difference is #pc(C.diff.d0.mean) on day 0, #pc(C.diff.d0_2.mean) by day 2 and #pc(C.diff.d0_4.mean) by day 4. No _t_-test in the table has _p_ below 0.05. For the life group and for the difference, the placebo test does reject (_p_ #pe(C.diff.placebo_p)). The disagreement has a plain source. Of the #nw(r.meta.n_cut) cuts, #nw(n-crisis-cuts) fell in 2008–2009, when daily returns swung far more than on the ordinary days the placebo test draws from. Measured against calm days, a crisis-period mean looks extreme; the _t_-test uses the cuts' own dispersion and does not make that mistake. I read the cut result as a direction, not as evidence.
+The cut result builds over the week: the difference is #pp(C.diff.d0.mean) on day 0, #pp(C.diff.d0_2.mean) by day 2 and #pp(C.diff.d0_4.mean) by day 4. No _t_-test in the table has _p_ below 0.05. For the life group and for the difference, the placebo test does reject (_p_ #pe(C.diff.placebo_p)). The disagreement has a plain source. Of the #nw(r.meta.n_cut) cuts, #nw(n-crisis-cuts) fell in 2008–2009, when daily returns swung far more than on the ordinary days the placebo test draws from. Measured against calm days, a crisis-period mean looks extreme; the _t_-test uses the cuts' own dispersion and does not make that mistake. I read the cut result as a direction, not as evidence.
 
-@fig-events shows the decisions one by one. The largest single difference is the first cut, on #worst.day0, when the life group fell #pp(calc.abs(diff(worst))) more than the bank group. It also falls in the period when the market return is the price index, though that does not affect the difference. Without it the mean difference after cuts is #pc(rest-mean), still negative; this is a description, not a planned check.
+@fig-events shows the decisions one by one. The largest single difference is the first cut, on #worst.day0, when the life group fell #pp(calc.abs(diff(worst))) more than the bank group. It also falls in the period when the market return is the price index, though that does not affect the difference. Without it the mean difference after cuts is #pp(rest-mean), still negative; this is a description, not a planned check.
 
 #figure(
   image("fig2_events.svg", width: 100%),
@@ -176,7 +182,7 @@ The cut result builds over the week: the difference is #pc(C.diff.d0.mean) on da
 
 = Robustness and power
 
-Dropping 2008 and 2009 leaves #X.cut.diff.d0_4.n cuts, with a mean difference of #pc(X.cut.diff.d0_4.mean) (_p_ #pe(X.cut.diff.d0_4.p)), and #X.hike.diff.d0_4.n increases, with #pc(X.hike.diff.d0_4.mean) (_p_ #pe(X.hike.diff.d0_4.p)). The direction after cuts survives outside the crisis; the evidence does not get stronger.
+Dropping 2008 and 2009 leaves #X.cut.diff.d0_4.n cuts, with a mean difference of #pp(X.cut.diff.d0_4.mean) (_p_ #pe(X.cut.diff.d0_4.p)), and #X.hike.diff.d0_4.n increases, with #pp(X.hike.diff.d0_4.mean) (_p_ #pe(X.hike.diff.d0_4.p)). The excluded set still contains the June 2002 cut. Without it as well, the other #nw(calm-rest.len()) cuts outside the crisis average #pp(calm-rest-mean), against #pp(crisis-mean) for the #nw(n-crisis-cuts) crisis cuts. So outside the crisis the negative direction rests largely on that single event; this split was not planned.
 
 Stock by stock, all three life-type stocks lost against the market after cuts, from #pc(calc.min(..life-ids.map(i => PS.cut.at(i).mean))) to #pc(mildest-life) over days 0 to 4. But #bank-like-life.map(i => names.at(i)).join(" and ") in the bank group did as badly as the mildest life-type stock, so the split between the groups is not clean.
 
@@ -184,11 +190,11 @@ The power calculation shows what fifteen cuts can detect. At the observed disper
 
 = Limitations
 
-The decisions are few and clustered: nearly half the cuts fall in 2008–2009, and a handful of large moves can drive a mean. The study does not separate expected from surprising decisions. In the United States the stock market responds mainly to the unexpected part of a policy change @kuttner2001 @bernanke2005, and identifying that part requires market expectations this study does not have; "no reaction" may mean "already priced". Other news on the same days, especially during the crisis, is not removed by subtracting the market. The business mix of the holding companies changed over two decades, so the two groups are approximate. Daily closes cannot show the moment of announcement, and #(ev.len() - timed) of the #r.meta.n_events announcement times are assumed. One data point is unverified: Taishin (2887) may have an ex-dividend date on 28 June 2002 that the data do not record, which would affect the bank group's return for the first cut. Finally, a difference in returns around a decision describes what happened; it is not by itself an estimate of the effect of policy @rigobon2004.
+The decisions are few and clustered: nearly half the cuts fall in 2008–2009, and a handful of large moves can drive a mean. Two pairs of 2008 cuts came only seven and eight trading days apart (26 September and 9 October; 30 October and 10 November), so the "before" window of the second cut in each pair covers the days after the first. The study does not separate expected from surprising decisions. In the United States, market interest rates respond mainly to the unexpected part of a policy change @kuttner2001, and so do stock prices @bernanke2005; and identifying that part requires market expectations this study does not have; "no reaction" may mean "already priced". Other news on the same days, especially during the crisis, is not removed by subtracting the market. The business mix of the holding companies changed over two decades, so the two groups are approximate. Daily closes cannot show the moment of announcement, and #(ev.len() - timed) of the #r.meta.n_events announcement times are assumed. One data point is unverified. Taishin (2887) fell about 7 percent on 1 July 2002, day 1 of the first cut, and the data record no dividend for it that year. If that fall was an unrecorded ex-dividend date, the bank group's return for that cut is understated, and the life-minus-bank difference for it is smaller in magnitude than it should be. Finally, a difference in returns around a decision describes what happened; it is not by itself an estimate of the effect of policy @rigobon2004.
 
 = Conclusion
 
-Over #years.first()–#years.last(), life-insurance-centred holding companies fell behind bank-centred ones after Taiwan's rate cuts, by #pp(calc.abs(C.diff.d0_4.mean)) over five trading days. The direction matches the exposure of life insurers to falling rates, but the difference does not pass the rule set in advance, rests on #nw(r.meta.n_cut) cuts, half of them in a crisis, and is about half the size the test could reliably detect. Around rate increases the groups move together, and there the test would have caught a difference of two points. A stronger test would need the surprise component of each decision, or intraday prices around the announcement.
+Over #years.first()–#years.last(), life-insurance-centred holding companies fell behind bank-centred ones after Taiwan's rate cuts, by #pp(calc.abs(C.diff.d0_4.mean)) over five trading days. The direction matches the exposure of life insurers to falling rates, but the difference does not pass the rule set in advance, rests on #nw(r.meta.n_cut) cuts, nearly half of them in a crisis, and is about half the size the test could reliably detect. Around rate increases the groups move together, and there the test would have caught a difference of two points. A stronger test would need the surprise component of each decision, or intraday prices around the announcement.
 
 #bibliography("refs.bib", title: "References", style: "chicago-author-date")
 
