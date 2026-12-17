@@ -897,7 +897,7 @@ L 153.849009 125.791913
 L 171.462646 139.05031 
 L 189.076282 164.234672 
 L 206.689918 147.336808 
-" clip-path="url(#p12bd335c79)" style="fill: none; stroke: #257de0; stroke-width: 2; stroke-linecap: round"/>
+" clip-path="url(#p12bd335c79)" style="fill: none; stroke: #f47230; stroke-width: 2; stroke-linecap: round"/>
    </g>
    <g id="line2d_23">
     <path d="M 48.167191 46.293325 
@@ -910,7 +910,7 @@ L 153.849009 93.888897
 L 171.462646 92.146849 
 L 189.076282 75.065363 
 L 206.689918 73.954219 
-" clip-path="url(#p12bd335c79)" style="fill: none; stroke-dasharray: 12,8; stroke-dashoffset: 0; stroke: #f47230; stroke-width: 2"/>
+" clip-path="url(#p12bd335c79)" style="fill: none; stroke-dasharray: 12,8; stroke-dashoffset: 0; stroke: #257de0; stroke-width: 2"/>
    </g>
    <g id="patch_3">
     <path d="M 40.241055 171.290672 
@@ -1009,7 +1009,7 @@ z
      <path d="M 47.441055 147.368172 
 L 55.441055 147.368172 
 L 63.441055 147.368172 
-" style="fill: none; stroke: #257de0; stroke-width: 2; stroke-linecap: round"/>
+" style="fill: none; stroke: #f47230; stroke-width: 2; stroke-linecap: round"/>
     </g>
     <g id="text_16">
      <!-- Life-insurance type -->
@@ -1083,7 +1083,7 @@ z
      <path d="M 47.441055 159.368797 
 L 55.441055 159.368797 
 L 63.441055 159.368797 
-" style="fill: none; stroke-dasharray: 12,8; stroke-dashoffset: 0; stroke: #f47230; stroke-width: 2"/>
+" style="fill: none; stroke-dasharray: 12,8; stroke-dashoffset: 0; stroke: #257de0; stroke-width: 2"/>
     </g>
     <g id="text_17">
      <!-- Bank type -->
@@ -1314,7 +1314,7 @@ L 342.174009 48.911105
 L 359.787646 52.997855 
 L 377.401282 46.914812 
 L 395.014918 53.17206 
-" clip-path="url(#p6d0f289270)" style="fill: none; stroke: #257de0; stroke-width: 2; stroke-linecap: round"/>
+" clip-path="url(#p6d0f289270)" style="fill: none; stroke: #f47230; stroke-width: 2; stroke-linecap: round"/>
    </g>
    <g id="line2d_48">
     <path d="M 236.492191 57.169353 
@@ -1327,7 +1327,7 @@ L 342.174009 27.84645
 L 359.787646 39.235677 
 L 377.401282 36.283612 
 L 395.014918 40.789395 
-" clip-path="url(#p6d0f289270)" style="fill: none; stroke-dasharray: 12,8; stroke-dashoffset: 0; stroke: #f47230; stroke-width: 2"/>
+" clip-path="url(#p6d0f289270)" style="fill: none; stroke-dasharray: 12,8; stroke-dashoffset: 0; stroke: #257de0; stroke-width: 2"/>
    </g>
    <g id="patch_5">
     <path d="M 228.566055 171.290672 

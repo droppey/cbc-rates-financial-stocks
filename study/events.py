@@ -65,6 +65,7 @@ def build_events(changes: pd.DataFrame, announcements: pd.DataFrame,
     if len(missing):
         raise ValueError(f"no announcement for {[d.date().isoformat() for d in missing]}")
     ev["event_id"] = ev.effective_date.dt.strftime("%Y-%m-%d")
-    ev["assumed"] = ev.announce_time == ""
+    # 假日宣布不需要時間：第 0 天一定是下一個交易日
+    ev["assumed"] = (ev.announce_time == "") & ev.announce_date.isin(trading_days)
     ev["day0"] = [day_zero(d, t, trading_days) for d, t in zip(ev.announce_date, ev.announce_time)]
     return ev

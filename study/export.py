@@ -56,7 +56,7 @@ def clean(obj):
     if isinstance(obj, (int, np.integer)):
         return int(obj)
     if isinstance(obj, (float, np.floating)):
-        return None if np.isnan(obj) else round(float(obj), 6)
+        return None if np.isnan(obj) else round(float(obj), 6) + 0.0  # + 0.0 turns −0.0 into 0.0
     return obj
 
 

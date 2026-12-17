@@ -1,4 +1,4 @@
-"""The paper's three figures, as SVG files whose bytes do not change between runs."""
+"""The paper's two figures, as SVG files whose bytes do not change between runs."""
 import io
 from pathlib import Path
 
@@ -7,9 +7,10 @@ import matplotlib
 matplotlib.use("svg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
+import pandas as pd  # noqa: E402
 
-LIFE = "#257de0"   # categorical slot 1
-BANK = "#f47230"   # categorical slot 2 (below 3:1 on white, so it is always named by the legend)
+BANK = "#257de0"   # categorical slot 1, the same hue the website uses for the bank group
+LIFE = "#f47230"   # categorical slot 2 (below 3:1 on white, so it is always named by the legend)
 INK, INK2 = "#191919", "#666666"
 GRID, AXIS = "#e7e7e7", "#c2c2c2"
 DASH = (0, (6, 4))
@@ -58,10 +59,11 @@ def events(res: dict, out: Path) -> None:
     with plt.rc_context(STYLE):
         fig, ax = plt.subplots(figsize=(6.5, 2.6))
         ax.axhline(0, color=AXIS, linewidth=0.8)
-        for d, color, marker in (("cut", LIFE, "o"), ("hike", BANK, "^")):
+        for d, color, marker in (("cut", BANK, "o"), ("hike", LIFE, "^")):
             ev = [e for e in res["events"] if e["direction"] == d and e["life"]["d0_4"] is not None
                   and e["bank"]["d0_4"] is not None]
-            x = [int(e["day0"][:4]) + (int(e["day0"][5:7]) - 0.5) / 12 for e in ev]
+            # day of year, so two cuts in the same month do not sit on one vertical line
+            x = [int(e["day0"][:4]) + (pd.Timestamp(e["day0"]).day_of_year - 0.5) / 366 for e in ev]
             y = [100 * (e["life"]["d0_4"] - e["bank"]["d0_4"]) for e in ev]
             ax.scatter(x, y, s=22, color=color, marker=marker, linewidths=0, label=TITLE[d])
         ax.set_ylabel("Life minus bank, days 0–4 (pp)")

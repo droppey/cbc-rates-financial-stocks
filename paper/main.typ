@@ -51,8 +51,13 @@
 #let yr(e) = e.day0.slice(0, 4)
 #let years = ev.map(yr)
 #let pw(d, e) = PW.at(d).at.at(e)
+#let z = r.meta.rel_days.position(d => d == 0)
+#let win04(p) = (1 + p.last()) / (1 + p.at(z - 1)) - 1
+#let sk04 = win04(worst.stock_paths.at("2888"))
+#let mk04 = win04(worst.market_path)
 
 // the prose below says these things; stop the build if the results ever disagree
+#assert(worst.id == "2002-06-28" and sk04 < mk04 and sk04 < -0.05)
 #assert(r.meta.n_events == 42 and r.meta.n_hike == 27 and r.meta.n_cut == 15)
 #assert(C.life.d0_4.mean < 0 and C.diff.d0_4.mean < 0 and C.bank.d0_4.mean < 0)
 #assert(calc.abs(C.bank.d0_4.mean) < calc.abs(C.life.d0_4.mean) and C.bank.d0_4.p > 0.05 and C.bank.placebo_p > 0.05)
@@ -118,9 +123,9 @@
 
 = Introduction
 
-Interest rates reach banks and life insurers through different channels. A bank earns a spread between loan and deposit rates and holds assets that reprice faster or slower than its funding. Its stock price moves with rates in proportion to that mismatch @flannery1984 @english2018. A life insurer carries long liabilities, many with guaranteed rates, and invests premiums in bonds; lower rates raise the value of those liabilities and lower the yield on new investments, and insurer stocks are sensitive to interest rates in turn @brewer2007 @carson2008. If the two businesses respond differently, a rate cut should leave a mark on the relative price of banks and life insurers.
+Interest rates reach banks and life insurers through different channels. A bank earns a spread between loan and deposit rates and holds assets that reprice faster or slower than its funding. Its stock price moves with rates in proportion to that mismatch @flannery1984 @english2018. A life insurer carries long liabilities, many with guaranteed rates, and invests premiums in bonds; lower rates raise the value of those liabilities and lower the yield on new investments. Earlier studies of US life insurers found their stocks sensitive to interest rates, mostly falling when rates rose @brewer2007 @carson2008; since the 2008 crisis, with rates low and guarantees large, US insurer stocks have instead fallen when rates fall @berends2013. If the two businesses respond differently, a rate cut should leave a mark on the relative price of banks and life insurers.
 
-Taiwan offers a clean comparison because most of its large listed financial companies are financial holding companies that are dominated either by a bank or by a life insurer. This paper takes the #r.meta.n_events changes in the Central Bank of the Republic of China (Taiwan)'s discount rate from #years.first() to #years.last(), #r.meta.n_hike increases and #r.meta.n_cut cuts, and asks how the two groups moved relative to the market in the days around each decision.
+Taiwan offers a clean comparison because most of its large listed financial companies are financial holding companies that are dominated either by a bank or by a life insurer. This paper takes the #r.meta.n_events changes in the discount rate of the Central Bank of the Republic of China (Taiwan) from #years.first() to #years.last(), #r.meta.n_hike increases and #r.meta.n_cut cuts, and asks how the two groups moved relative to the market in the days around each decision.
 
 The design, the groups, the windows and both tests were committed to the project's version history before any return was computed (commit e03cd60). The plan in the same commit states the reading rule: a result counts as significant only if the _t_-test and the placebo test both give _p_ below 0.05.
 
@@ -128,9 +133,9 @@ After the cuts, the life-insurance group falls behind the market by #pc(calc.abs
 
 = Data
 
-*Rate decisions.* The central bank's discount-rate table lists #r.meta.n_events changes from #years.first() to #years.last(). Each was matched to the bank's press release. Day 0 is the first trading day on which the market could react: the next trading day if the decision was announced after the close, the same day otherwise. The announcement time could be confirmed for #nw(timed) decisions; the other #(ev.len() - timed) are assumed to have come after the close. #nw(unscheduled.len()) decisions came from unscheduled meetings. Every decision carries the same weight, whatever its size.
+*Rate decisions.* The central bank's discount-rate table lists #r.meta.n_events changes from #years.first() to #years.last(). Each was matched to the bank's press release. Day 0 is the first trading day on which the market could react: the next trading day if the decision was announced after the close, the same day otherwise. The announcement time could be confirmed, or did not matter because the announcement came on a day the market was closed, for #nw(timed) decisions; the other #(ev.len() - timed) are assumed to have come after the close. Of all the decisions, #nw(unscheduled.len()) came from unscheduled meetings. Every decision carries the same weight, whatever its size.
 
-*Groups.* The bank-type group holds #bank-ids.len() holding companies whose main business is banking: #bank-ids.map(i => names.at(i) + " (" + i + ")").join(", ", last: " and "). The life-insurance group holds the #life-ids.len() holding companies built around a large life insurer: #life-ids.map(i => names.at(i) + " (" + i + ")").join(", ", last: " and "). Holding companies whose business mix changed sharply during the period, or that are built around securities or bills firms, are left out. Shin Kong was delisted in 2025, after the last decision studied.
+*Groups.* The bank-type group holds #bank-ids.len() holding companies whose main business is banking: #bank-ids.map(i => names.at(i) + " (" + i + ")").join(", ", last: " and "). The life-insurance group holds the #life-ids.len() holding companies built around a large life insurer: #life-ids.map(i => names.at(i) + " (" + i + ")").join(", ", last: " and "). Holding companies whose business mix changed sharply during the period, or that are built around securities or bills firms, are left out. Shin Kong was delisted in 2025, after the last decision studied. First (2892) listed in 2003 and Taiwan Cooperative (5880) in December 2011, so the bank group holds fewer stocks for the decisions before each listing.
 
 *Returns.* Daily prices and ex-dividend reference prices come from FinMind. Returns include dividends: on an ex-date the return is measured from the reference price. A day whose price change cannot be matched to a recorded dividend is treated as missing rather than guessed. The market return is the TAIEX total-return index, which starts in 2003; for the two #years.first() decisions the price index stands in. That choice does not affect the difference between the groups, since the market return cancels.
 
@@ -138,7 +143,7 @@ After the cuts, the life-insurance group falls behind the market by #pc(calc.abs
 
 The abnormal return of a stock is its return minus the market return. For each decision and each group I average the abnormal returns of the stocks with data for the whole window from day −5 to day 4, with equal weights, and sum them over four windows: before (−5 to −1), day 0, days 0 to 2 and days 0 to 4. The difference between the groups, life minus bank, is computed decision by decision. Each decision is one observation. Stocks react to the same decision together, so treating stocks as separate observations would overstate significance @kolari2010; working with decision means avoids that. The market adjustment is the simplest of the standard event-study benchmarks and works well with daily data @brown1985.
 
-The _t_-test asks whether the mean across decisions is zero. The placebo test asks how unusual the mean is against ordinary days. It draws as many random days as there are decisions in the direction tested, keeping every draw more than ten trading days from any decision, computes the same days 0 to 4 statistic on them, and repeats this 1,000 times. Its two-sided _p_-value is the share of draws at least as far from zero as the actual mean. The placebo test is run for the days 0 to 4 window, the main one.
+The _t_-test asks whether the mean across decisions is zero. The placebo test asks how unusual the mean is against ordinary days. It draws as many random days as there are decisions in the direction tested, keeping every draw more than ten trading days from any decision, computes the same days 0 to 4 statistic on them, and repeats this 1,000 times. Its two-sided _p_-value counts the draws at least as far from zero as the actual mean, adds one for the actual mean itself, and divides by 1,001. The placebo test is run for the days 0 to 4 window, the main one.
 
 Two robustness checks were planned: dropping the decisions of 2008 and 2009, when cuts coincided with the global financial crisis, and looking at each stock separately to see whether one stock drives a group. A market-model benchmark was listed as optional and was not run.
 
@@ -182,7 +187,7 @@ The cut result builds over the week: the difference is #pp(C.diff.d0.mean) on da
 
 = Robustness and power
 
-Dropping 2008 and 2009 leaves #X.cut.diff.d0_4.n cuts, with a mean difference of #pp(X.cut.diff.d0_4.mean) (_p_ #pe(X.cut.diff.d0_4.p)), and #X.hike.diff.d0_4.n increases, with #pp(X.hike.diff.d0_4.mean) (_p_ #pe(X.hike.diff.d0_4.p)). The excluded set still contains the June 2002 cut. Without it as well, the other #nw(calm-rest.len()) cuts outside the crisis average #pp(calm-rest-mean), against #pp(crisis-mean) for the #nw(n-crisis-cuts) crisis cuts. So outside the crisis the negative direction rests largely on that single event; this split was not planned.
+Dropping 2008 and 2009 leaves #X.cut.diff.d0_4.n cuts, with a mean difference of #pp(X.cut.diff.d0_4.mean) (_p_ #pe(X.cut.diff.d0_4.p)), and #X.hike.diff.d0_4.n increases, with #pp(X.hike.diff.d0_4.mean) (_p_ #pe(X.hike.diff.d0_4.p)). The remaining sample still contains the June 2002 cut. Without it as well, the other #nw(calm-rest.len()) cuts outside the crisis average #pp(calm-rest-mean), against #pp(crisis-mean) for the #nw(n-crisis-cuts) crisis cuts. So outside the crisis the negative direction rests largely on that single event; this split was not planned.
 
 Stock by stock, all three life-type stocks lost against the market after cuts, from #pc(calc.min(..life-ids.map(i => PS.cut.at(i).mean))) to #pc(mildest-life) over days 0 to 4. But #bank-like-life.map(i => names.at(i)).join(" and ") in the bank group did as badly as the mildest life-type stock, so the split between the groups is not clean.
 
@@ -190,12 +195,14 @@ The power calculation shows what fifteen cuts can detect. At the observed disper
 
 = Limitations
 
-The decisions are few and clustered: nearly half the cuts fall in 2008–2009, and a handful of large moves can drive a mean. Two pairs of 2008 cuts came only seven and eight trading days apart (26 September and 9 October; 30 October and 10 November), so the "before" window of the second cut in each pair covers the days after the first. The study does not separate expected from surprising decisions. In the United States, market interest rates respond mainly to the unexpected part of a policy change @kuttner2001, and so do stock prices @bernanke2005; and identifying that part requires market expectations this study does not have; "no reaction" may mean "already priced". Other news on the same days, especially during the crisis, is not removed by subtracting the market. The business mix of the holding companies changed over two decades, so the two groups are approximate. Daily closes cannot show the moment of announcement, and #(ev.len() - timed) of the #r.meta.n_events announcement times are assumed. One data point is unverified. Taishin (2887) fell about 7 percent on 1 July 2002, day 1 of the first cut, and the data record no dividend for it that year. If that fall was an unrecorded ex-dividend date, the bank group's return for that cut is understated, and the life-minus-bank difference for it is smaller in magnitude than it should be. Finally, a difference in returns around a decision describes what happened; it is not by itself an estimate of the effect of policy @rigobon2004.
+The decisions are few and clustered: nearly half the cuts fall in 2008–2009, and a handful of large moves can drive a mean. Two pairs of 2008 cuts came only eight and seven trading days apart (26 September and 9 October; 30 October and 10 November), so the "before" window of the second cut in each pair covers the days after the first. The study does not separate expected from surprising decisions. In the United States, market interest rates respond mainly to the unexpected part of a policy change @kuttner2001, and so do stock prices @bernanke2005; and identifying that part requires market expectations this study does not have; "no reaction" may mean "already priced". Other news on the same days, especially during the 2008–2009 crisis and the sell-off before the March 2020 cut, is not removed by subtracting the market. The business mix of the holding companies changed over two decades, so the two groups are approximate. Daily closes cannot show the moment of announcement, and #(ev.len() - timed) of the #r.meta.n_events announcement times are assumed. The most negative cut, in June 2002, coincided with news about one life-type company. Shin Kong (2888) agreed on 25 June 2002 to merge with Taishin, then disclosed a reserve charge of nearly NT\$20 billion at Shin Kong Life, and the merger was called off within days; over days 0 to 4 of that cut Shin Kong returned #pc(sk04), against #pc(mk04) for the market. Part of that event's gap is therefore company news rather than the rate cut. Finally, a difference in returns around a decision describes what happened; it is not by itself an estimate of the effect of policy @rigobon2004.
 
 = Conclusion
 
 Over #years.first()–#years.last(), life-insurance-centred holding companies fell behind bank-centred ones after Taiwan's rate cuts, by #pp(calc.abs(C.diff.d0_4.mean)) over five trading days. The direction matches the exposure of life insurers to falling rates, but the difference does not pass the rule set in advance, rests on #nw(r.meta.n_cut) cuts, nearly half of them in a crisis, and is about half the size the test could reliably detect. Around rate increases the groups move together, and there the test would have caught a difference of two points. A stronger test would need the surprise component of each decision, or intraday prices around the announcement.
 
+// hayagriva prints "Policy?." and "98 : 80" (no issue number) in this style; drop the stray period and space
+#show bibliography: it => { show "?.": "?"; show regex("\d : \d"): m => m.text.replace(" : ", ": "); it }
 #bibliography("refs.bib", title: "References", style: "chicago-author-date")
 
 #pagebreak()
@@ -212,7 +219,7 @@ Over #years.first()–#years.last(), life-insurance-centred holding companies fe
     table.header([Announced], [Day 0], [Change (pp)], [New rate (%)], [Bank CAR], [Life CAR], [Life − bank]),
     rule(0.5pt),
     ..ev.map(e => (e.announce_date + if e.assumed { "*" } else { "" }, e.day0,
-      (if e.change_pp > 0 { "+" } else { "" }) + str(e.change_pp), str(e.new_rate),
+      (if e.change_pp > 0 { "+" } else { "−" }) + str(calc.abs(e.change_pp)), str(e.new_rate),
       spc(e.bank.d0_4), spc(e.life.d0_4), spc(diff(e)))).flatten(),
     rule(0.8pt),
   )

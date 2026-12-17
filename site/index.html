@@ -421,7 +421,7 @@ footer { margin-top: 4rem; border-top: 2px solid var(--ink); padding-top: 0.75re
 
     <h3>限制</h3>
     <ul>
-      <li><b>事件少而且集中。</b>升息 27 次、降息 15 次，降息有將近一半擠在 2008–2009 年。少數幾次大波動就能拉動平均，例如 2002-06-28 那次降息，壽險型 5 天落後大盤超過 10%。2008 年還有兩對降息只隔 8 和 7 個交易日（2008-09-26 和 2008-10-09、2008-10-30 和 2008-11-10）：每對裡後一次的「宣布前 5 天」，其實是前一次宣布後幾天的行情，不能只當成市場先動。</li>
+      <li><b>事件少而且集中。</b>升息 27 次、降息 15 次，降息有將近一半擠在 2008–2009 年。少數幾次大波動就能拉動平均，例如 2002-06-28 那次降息，壽險型 5 天落後大盤超過 10%；那幾天新光金剛宣布要和台新金合併，又揭露新光人壽要提列將近 200 億元的準備金，合併幾天後就破局，所以這次的落後有一部分是公司自己的消息，不全是降息。2008 年還有兩對降息只隔 8 和 7 個交易日（2008-09-26 和 2008-10-09、2008-10-30 和 2008-11-10）：每對裡後一次的「宣布前 5 天」，其實是前一次宣布後幾天的行情，不能只當成市場先動。</li>
       <li><b>沒有區分意料中和意外。</b>很多次調整市場早就料到，股價可能在宣布前就反映了。這份研究沒有衡量每次調整有多意外，所以「沒有反應」也可能是「早就反應了」。</li>
       <li><b>同一天可能有其他新聞。</b>異常報酬只扣掉大盤，扣不掉同一段時間金融業自己的消息；2008–2009 年的降息就和金融海嘯的消息混在一起。</li>
       <li><b>金控的業務組成會變。</b>20 多年來，各家金控的銀行、壽險、證券比重都在變，「銀行型」和「壽險型」只是大致的分類。</li>
@@ -462,7 +462,7 @@ footer { margin-top: 4rem; border-top: 2px solid var(--ink); padding-top: 0.75re
   function sign(v) { return v > 0 ? "+" : v < 0 ? MINUS : ""; }
   function pct(x) {
     if (x == null || isNaN(x)) return "—";
-    var s = (Math.abs(x) * 100).toFixed(2);
+    var s = (Math.round(Math.abs(x) * 1e4) / 100).toFixed(2);  // −0.00925 * 100 是 −0.92499…，直接 toFixed 會跟論文差一位
     return (+s === 0 ? "" : sign(x)) + s + "%";
   }
   function pval(p) {
@@ -601,6 +601,7 @@ footer { margin-top: 4rem; border-top: 2px solid var(--ink); padding-top: 0.75re
       cl.setAttribute("x1", xi); cl.setAttribute("x2", xi);
       cdots.forEach(function (o) { o.c.setAttribute("cx", xi); o.c.setAttribute("cy", Y(o.s.values[i])); });
       cross.setAttribute("visibility", "visible");
+      if (activeHide && activeHide !== hide) activeHide();  // 先關掉另一張圖還開著的提示
       tip.textContent = "";
       tip.appendChild(h("div", "tip-title", dayLong(DAYS[i])));
       series.slice().sort(function (a, b) { return b.values[i] - a.values[i]; }).forEach(function (s) {
@@ -661,7 +662,8 @@ footer { margin-top: 4rem; border-top: 2px solid var(--ink); padding-top: 0.75re
       if (w && w !== host._w) { host._w = w; host._draw(); }
     });
   });
-  function mount(host, draw) { host._draw = draw; host._w = Math.round(host.clientWidth); draw(); ro.observe(host); }
+  // 還沒放進頁面的圖寬度是 0，先不畫，等 ResizeObserver 看到寬度再畫
+  function mount(host, draw) { host._draw = draw; host._w = Math.round(host.clientWidth); if (host._w) draw(); ro.observe(host); }
 
   // ---------- figures 1 and 2 ----------
   var mainScale = scaleOf([].concat(S.paths.hike.bank, S.paths.hike.life, S.paths.cut.bank, S.paths.cut.life), 4);
@@ -818,6 +820,8 @@ footer { margin-top: 4rem; border-top: 2px solid var(--ink); padding-top: 0.75re
     if (e.assumed) {
       when.appendChild(h("span", "flag", "宣布時間為推定"));
       when.appendChild(document.createTextNode("：查不到確切時間，當作收盤後宣布，第 0 天取下一個交易日 " + e.day0 + "。"));
+    } else if (!e.announce_time) {
+      when.textContent = e.day0 + "：宣布那天沒有開盤，第 0 天是下一個交易日。";
     } else if (e.day0 === e.announce_date) {
       when.textContent = e.day0 + "：宣布時間 " + e.announce_time + " 在 13:30 收盤前，當天就能反應。";
     } else {
@@ -987,7 +991,8 @@ footer { margin-top: 4rem; border-top: 2px solid var(--ink); padding-top: 0.75re
   })();
 
   // Reopen an event named in the URL.
-  var target = decodeURIComponent(location.hash.slice(1));
+  var target = "";
+  try { target = decodeURIComponent(location.hash.slice(1)); } catch (err) { /* 網址裡的 # 後面不是合法編碼，就當沒有 */ }
   if (target.indexOf("e-") === 0) {
     var det = document.getElementById(target);
     if (det && det.tagName === "DETAILS") { det.open = true; det.scrollIntoView(); }
