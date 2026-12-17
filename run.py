@@ -1,13 +1,27 @@
-"""Run the whole study: CBC table → events → returns → event study → site/data.js."""
+"""Run the whole study: CBC table → events → returns → event study → site/data.js → paper (`run.py paper`: only the PDF)."""
+import sys
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
+import typst
 
 from study import eventstudy as es
-from study import events, export, net, prices
-from study.config import BANK, CRISIS_YEARS, DATA_END, DATA_START, HI, LIFE, LO, NAMES, RAW, ROOT, SINCE
+from study import events, export, net, power, prices
+from study.config import (BANK, CRISIS_YEARS, DATA_END, DATA_START, HI, LIFE, LO, NAMES, PAPER, PDF, PDF_TIMESTAMP,
+                          POWER_EFFECTS, RAW, RESULTS_JSON, ROOT, SINCE)
 
 GROUPS = ("bank", "life", "diff")
 OUT = ROOT / "site" / "data.js"
+
+
+def power_block(per_event: pd.DataFrame) -> dict:
+    out = {}
+    for d, g in per_event[per_event.group == "diff"].groupby("direction"):
+        x = g.d0_4.dropna()
+        sd, n = float(x.std(ddof=1)), len(x)
+        out[d] = {"sd": sd, "n": n, "mde": power.mde(sd, n), "at": {str(e): power.power(sd, n, e) for e in POWER_EFFECTS}}
+    return export.clean(out)
 
 
 def main() -> None:
@@ -58,7 +72,10 @@ def main() -> None:
                   for d, sub in per_event.groupby("direction")},
         "events": event_rows,
     }
-    export.write_data_js(export.clean(payload), OUT)
+    clean = export.clean(payload)
+    export.write_data_js(clean, OUT)
+    # Power is for the paper only (added after the site went live), so data.js stays as published.
+    export.write_json(clean | {"power": power_block(per_event)}, RESULTS_JSON)
 
     for d, label in (("hike", "升息"), ("cut", "降息")):
         for g in GROUPS:
@@ -68,5 +85,14 @@ def main() -> None:
     print(f"wrote {OUT.relative_to(ROOT).as_posix()}")
 
 
+def paper(output: Path = PDF) -> None:
+    # Typst's bundled fonts only and a fixed timestamp, so the same results give the same PDF bytes anywhere.
+    typst.compile(str(PAPER / "main.typ"), output=str(output), root=str(ROOT),
+                  timestamp=PDF_TIMESTAMP, ignore_system_fonts=True)
+    print(f"wrote {output.relative_to(ROOT).as_posix() if output.is_relative_to(ROOT) else output}")
+
+
 if __name__ == "__main__":
-    main()
+    if sys.argv[1:] != ["paper"]:
+        main()
+    paper()

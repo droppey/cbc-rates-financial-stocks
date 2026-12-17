@@ -22,3 +22,9 @@ EXCLUDE_AROUND = 10     # placebo days stay this many trading days away from eve
 N_PLACEBO = 1000
 SEED = 20261214
 CRISIS_YEARS = (2008, 2009)
+
+PAPER = ROOT / "paper"
+RESULTS_JSON = ROOT / "results" / "results.json"
+PDF = ROOT / "site" / "cbc-rates-financial-stocks.pdf"
+PDF_TIMESTAMP = 1797465600    # 2026-12-17 00:00 UTC, so the PDF bytes do not change between runs
+POWER_EFFECTS = (0.01, 0.02, 0.03)   # life minus bank, d0_4; fixed before computing power
