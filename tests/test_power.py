@@ -18,3 +18,9 @@ def test_power_is_symmetric_in_effect_sign():
 
 def test_mde_gives_target_power():
     assert power(0.02, 15, mde(0.02, 15)) == pytest.approx(0.8, abs=1e-6)
+
+
+def test_mde_brackets_small_sample_n2():
+    eff = mde(0.02, 2)
+    assert eff > 0
+    assert power(0.02, 2, eff) == pytest.approx(0.8, abs=1e-6)

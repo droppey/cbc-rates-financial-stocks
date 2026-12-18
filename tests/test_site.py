@@ -74,3 +74,12 @@ def test_footer_credits_the_author_and_links_the_code():
 def test_site_links_paper():
     assert 'href="cbc-rates-financial-stocks.pdf"' in HTML
     assert (ROOT / "site" / "cbc-rates-financial-stocks.pdf").stat().st_size > 50_000
+
+
+def test_site_assumed_time_count_matches_data():
+    js = (ROOT / "site" / "data.js").read_text(encoding="utf-8")
+    events = json.loads(js[js.index("{"):js.rindex("}") + 1])["events"]
+    n_assumed = sum(1 for e in events if e["assumed"])
+    assert n_assumed == 37
+    assert "38 次" not in HTML
+    assert HTML.count(f"{n_assumed} 次") >= 2

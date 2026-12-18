@@ -46,6 +46,14 @@ def test_rate_changes_fixes_the_2004_typo_in_the_table():
     assert pd.Timestamp("2004-12-31") in dates and pd.Timestamp("2004-12-13") not in dates
 
 
+def test_rate_changes_drops_first_row_with_no_prior_rate():
+    rows = [(date(2002, 1, 1), 2.0), (date(2002, 6, 28), 1.75)]
+    ch = events.rate_changes(rows, date(2002, 1, 1))
+    assert len(ch) == 1
+    assert ch.loc[0, "effective_date"] == pd.Timestamp("2002-06-28")
+    assert ch.loc[0, "direction"] == "cut"
+
+
 def test_parse_rejects_duplicate_dates():
     row = "<tr><td>2024/3/22</td><td>2</td></tr>"
     with pytest.raises(ValueError):

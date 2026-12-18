@@ -11,5 +11,14 @@ def power(sd: float, n: int, effect: float, alpha: float = 0.05) -> float:
 
 
 def mde(sd: float, n: int, alpha: float = 0.05, target: float = 0.8) -> float:
-    se = sd / np.sqrt(n)  # the 80% MDE is about 3 standard errors
-    return float(optimize.brentq(lambda x: power(sd, n, x, alpha) - target, 1e-12 * se, 10 * se))
+    if n < 2:
+        raise ValueError("n must be at least 2")
+    if sd <= 0:
+        raise ValueError("sd must be positive")
+    if not (alpha < target < 1):
+        raise ValueError("target must lie strictly between alpha and 1")
+    se = sd / np.sqrt(n)  # expand hi when df is tiny (e.g. n = 2) or target is high
+    lo, hi = 1e-12 * se, 10 * se
+    while power(sd, n, hi, alpha) < target:
+        hi *= 2
+    return float(optimize.brentq(lambda x: power(sd, n, x, alpha) - target, lo, hi))

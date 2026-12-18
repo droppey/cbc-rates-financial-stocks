@@ -36,7 +36,7 @@ def rate_changes(rows: list[tuple[date, float]], since: date) -> pd.DataFrame:
     df["effective_date"] = pd.to_datetime(df.effective_date)
     df = df.sort_values("effective_date")
     df["change_pp"] = df.new_rate.diff().round(4)  # the first row since `since` compares with the row before it
-    df = df[(df.effective_date >= pd.Timestamp(since)) & (df.change_pp != 0)].copy()
+    df = df[(df.effective_date >= pd.Timestamp(since)) & df.change_pp.notna() & (df.change_pp != 0)].copy()
     df["direction"] = df.change_pp.map(lambda x: "hike" if x > 0 else "cut")
     return df.reset_index(drop=True)
 
